@@ -1,11 +1,16 @@
-# KalpaXi Help
+# KalpaXi help
 
-Everything you need to model parts, put them together in an assembly, make the manufacturing
-drawing, mesh and analyse them (stress, heat, fatigue) and check them for injection molding.
-Projects are saved as `.kxi`.
+**KalpaXi V2.6.18** · *Design · Simulate · Validate — open to all*
+
+Open-source parametric CAD with built-in engineering checks: model parts, put them together in an assembly, make the manufacturing drawing, mesh and analyse them (stress, heat, vibration, fatigue) and check them for injection molding. The same guide is built into KalpaXi: click **Help** at the top right.
 
 **Contents**
 
+- [Installing KalpaXi](#installing-kalpaxi)
+  - [Windows installer](#windows-installer)
+  - [Localhost version (zip)](#localhost-version-zip)
+  - [First start](#first-start)
+  - [What's new in V2.6.18](#whats-new-in-v2618)
 - [Getting started](#getting-started)
   - [What KalpaXi is](#what-kalpaxi-is)
   - [Moving around the 3D view](#moving-around-the-3d-view)
@@ -29,6 +34,7 @@ Projects are saved as `.kxi`.
 - [Analysis](#analysis)
   - [Mesh & FEM — stress and thermal analysis](#mesh--fem--stress-and-thermal-analysis)
   - [Results](#results)
+  - [Vibration](#vibration)
   - [Fatigue (pyLife)](#fatigue-pylife)
   - [Molding check (injection molding)](#molding-check-injection-molding)
   - [Flow and AI (frozen)](#flow-and-ai-frozen)
@@ -41,9 +47,60 @@ Projects are saved as `.kxi`.
 
 ---
 
+# Installing KalpaXi
+
+KalpaXi comes in two forms. Both are free and run entirely on your own computer. Download them from the **Releases** page of this repository (right-hand column of the main page).
+
+| | Windows installer | Localhost version |
+|---|---|---|
+| File | `KalpaXi-Setup-2.6.18-x64.exe` | `KalpaXi V2.6.18.zip` |
+| Opens in | its own window | your web browser (`http://127.0.0.1:8765/`) |
+| Needs | nothing else — Gmsh, CalculiX and Python with pyLife are included | Node.js; Gmsh, CalculiX and pyLife for the analyses |
+| For | most users on Windows | Windows, Linux and macOS; developers |
+
+## Windows installer
+
+1. Download **`KalpaXi-Setup-2.6.18-x64.exe`** from the **Releases** page.
+2. Double-click it. If Windows shows **"Windows protected your PC"**, click **More info → Run anyway** (the installer is not code-signed yet).
+3. Accept the licence, choose the folder (default: your user's `AppData\Local\Programs\KalpaXi`; no admin rights needed) and press **Install**. Tick **Start KalpaXi** at the end.
+4. Afterwards, start KalpaXi from the **desktop icon** or the **Start menu**.
+
+To remove it: **Settings → Apps → KalpaXi → Uninstall**. Your projects (in your `KalpaXi` folder) and settings are kept. Installing a newer version over an older one keeps them too.
+
+## Localhost version (zip)
+
+1. Install **Node.js** (LTS) from [nodejs.org](https://nodejs.org).
+2. Unzip **`KalpaXi V2.6.18.zip`** anywhere, for example `C:\KalpaXi`.
+3. Windows: double-click **`KalpaXi.bat`**. Linux / macOS: run `./kalpaxi.sh`. KalpaXi opens in your browser at `http://127.0.0.1:8765/`. Close the small server window to stop it.
+4. Optional (Windows): run **`Create desktop shortcut.bat`** once for a desktop icon.
+
+For the analyses, install **CalculiX** and **Gmsh** (FreeCAD includes both; KalpaXi finds them) and, for fatigue, **Python 3** with `pip install pylife`. If a program isn't found, copy `bridge/config.example.json` to `bridge/config.json` and set its path.
+
+## First start
+
+The first time KalpaXi opens on a computer it shows a short **welcome window** — there is **no registration** and no details are asked for. Press **Open KalpaXi**. Feedback is welcome at [admin@kalpaxi.in](mailto:admin@kalpaxi.in).
+
+## What's new in V2.6.18
+
+- **No registration** — a short welcome window on first start instead.
+- **Modal analysis by frequency range** — default **10 – 1000 Hz**, at most **50 modes** (the *Number of modes* option is gone; older studies set by count run 10 – 1000 Hz / 50 modes). Base-excitation and random-vibration modals start at 0 Hz so the shaker table's rigid-body mode is kept.
+- **Random vibration results are 1σ (rms)**; **Save 1σ stress** gives a result [Fatigue](#fatigue) can use (load factor ±1).
+- **Fatigue:** saved fatigue studies (Save / Save as / Delete); static failure shown when the mean stress reaches Rm.
+- **Help:** a new [Vibration](#vibration) section.
+
+---
+
+Everything you need to model parts, put them together in an assembly, make the manufacturing drawing, mesh and analyse them (stress, heat, fatigue) and check them for injection molding.
+
+Release **V2.6.18** · updated 25 November 2026 — projects are saved as `.kxi`. New in this release: [Vibration](#vibration) — modal analysis by frequency range (10 – 1000 Hz, up to 50 modes), random vibration results as 1σ (rms) with **Save 1σ stress** for [Fatigue](#fatigue); saved fatigue studies; a short welcome window on first start (no registration).
+
+[CAD — Form Space](#workflow)→ [Assembly deck](#assembly)→ [Drawing](#drawing)· [Mesh&FEM](#fea)→ [Results](#results)→ [Fatigue](#fatigue)· [Mold](#mold)
+
 # Getting started
 
 *What KalpaXi is, the window, and moving around.*
+
+<a id="about"></a>
 
 ## What KalpaXi is
 
@@ -65,16 +122,16 @@ We hope it helps creators model quickly and see how their design is going to wor
 
 | Area                          | Tools                                                                                                                                                                              |
 |-------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [Sketch](#making-a-sketch)             | Lines, rectangles, circles, arcs, B-splines, points; trim, extend, join, fillet, offset, project; constraints and dimensions with a live count of the degrees of freedom.          |
-| [Part modelling](#making-3d-geometry)   | Extrude / cut (one side, both sides or up to a surface), revolve, fillet (also variable), chamfer, shell, mirror, pattern, move, datum planes, metric threads M1–M24, STEP import. |
-| [Several solids](#solids-colour-name-lock)     | Numbered solids with name, colour and lock; Boolean combine / subtract with several solids, cut by a plane or a line.                                                              |
-| [Assembly](#assembly-decks-joints-constraints)         | Assembly decks, Insert, constraints, Smart mate, groups, explode, section views, tolerance study.                                                                                  |
+| [Sketch](#sketch)             | Lines, rectangles, circles, arcs, B-splines, points; trim, extend, join, fillet, offset, project; constraints and dimensions with a live count of the degrees of freedom.          |
+| [Part modelling](#geometry)   | Extrude / cut (one side, both sides or up to a surface), revolve, fillet (also variable), chamfer, shell, mirror, pattern, move, datum planes, metric threads M1–M24, STEP import. |
+| [Several solids](#solids)     | Numbered solids with name, colour and lock; Boolean combine / subtract with several solids, cut by a plane or a line.                                                              |
+| [Assembly](#assembly)         | Assembly decks, Insert, constraints, Smart mate, groups, explode, section views, tolerance study.                                                                                  |
 | [Drawing](#drawing)           | Standard, projected, section, detail, broken and exploded views; automatic and manual dimensions; callouts, welds, balloons, bill of material; title block.                        |
-| [Mass properties](#mass-properties) | Volume, mass, centre of gravity, inertia, principal axes, materials.                                                                                                               |
-| [Mesh & FEM](#mesh--fem--stress-and-thermal-analysis)            | Gmsh tetrahedra, CalculiX: stress, thermal and thermal + stress, several solids with contacts, node and element groups.                                                            |
+| [Mass properties](#massprops) | Volume, mass, centre of gravity, inertia, principal axes, materials.                                                                                                               |
+| [Mesh & FEM](#fea)            | Gmsh tetrahedra, CalculiX: stress, thermal and thermal + stress, several solids with contacts, node and element groups.                                                            |
 | [Results](#results)           | Contours, probes, sections, reactions, load-case combination, automatic stress convergence.                                                                                        |
-| [Fatigue](#fatigue-pylife)           | pyLife: duty cycles, mean-stress models, S-N curves, Miner rules, rainflow; damage and life.                                                                                       |
-| [Molding check](#molding-check-injection-molding)        | Wall thickness, draft, undercuts, ribs and bosses, gates and fill.                                                                                                                 |
+| [Fatigue](#fatigue)           | pyLife: duty cycles, mean-stress models, S-N curves, Miner rules, rainflow; damage and life.                                                                                       |
+| [Molding check](#mold)        | Wall thickness, draft, undercuts, ribs and bosses, gates and fill.                                                                                                                 |
 
 ### How it works
 
@@ -82,94 +139,104 @@ We hope it helps creators model quickly and see how their design is going to wor
 - A small **solver bridge** runs on your computer next to it and starts the programs that do the heavy work: **Gmsh** (mesh), **CalculiX** (stress and heat) and **Python with pyLife** (fatigue). Modelling works without it; the analyses need it.
 - A project is one small `.kxi` file holding the feature history; each study gets its own folder with the mesh, the input file and the results, so you can read them, rerun them or take them elsewhere.
 
-Sketch → part → Assembly → Drawing · Mesh & FEM → Results → Fatigue
+[Sketch → part](#workflow)→ [Assembly](#assembly)→ [Drawing](#drawing)· [Mesh & FEM](#fea)→ [Results](#results)→ [Fatigue](#fatigue)
+
+> 💡 **First start.** The first time KalpaXi opens on a computer it shows a short welcome window — no registration, and no details are asked for. Press **Open KalpaXi**. Feedback is welcome at <admin@kalpaxi.in>.
 
 ### The KalpaXi window
 
-![The KalpaXi window: toolbar, second row, model tree, 3D view, properties panel, tabs and status bar](images/00-screen-layout.webp)
+[![The KalpaXi window: toolbar, second row, model tree, 3D view, properties panel, tabs and status bar](public/help-img/00-screen-layout.webp)](public/help-img/00-screen-layout.webp "Open full size")
 
-*The KalpaXi window: toolbar, second row, model tree, 3D view, properties panel, tabs and status bar*
+The KalpaXi window: toolbar, second row, model tree, 3D view, properties panel, tabs and status bar · click to enlarge
 
 | Area                             | What it is for                                                                                                                                                                                                |
 |----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Main toolbar** (top)           | Files on the left, the modelling tools in the middle, analysis, checks, undo / redo, the look and Help on the right — see [The toolbar](#the-toolbar-project-files-and-the-screen).                                                           |
+| **Main toolbar** (top)           | Files on the left, the modelling tools in the middle, analysis, checks, undo / redo, the look and Help on the right — see [The toolbar](#tb-files).                                                           |
 | **Second row**                   | The sketch tools (they wake up when you sketch). During a step — depth, fillet, shell, section — it shows that step's controls and **Finish**. In an assembly deck or a drawing it holds their own tools.     |
-| **Model tree and Solids** (left) | Every sketch and feature in the order it was made, and the numbered solids below — see [How a part is made](#how-a-part-is-made).                                                                                       |
+| **Model tree and Solids** (left) | Every sketch and feature in the order it was made, and the numbered solids below — see [How a part is made](#workflow).                                                                                       |
 | **3D view** (middle)             | The model. Left-drag rotates, right / middle drag pans, the wheel zooms; right-click for the menus.                                                                                                           |
 | **Properties panel** (right)     | The settings of what is selected. With nothing selected it shows the model's size and weight, a short **Getting started** and the **Mouse** buttons. Mesh & FEM, Results and Fatigue use it for their panels. |
 | **Tabs** (bottom left)           | **Form Space** (where solids are made), the **assembly decks** and the **drawings**.                                                                                                                          |
 | **Status bar** (bottom)          | Messages and hints for each step, the size of what is under the mouse, and the display switches.                                                                                                              |
 
+<a id="view"></a>
+
 ## Moving around the 3D view
 
-- **Rotate** — Hold the **left** button and drag. While sketching or in any step with a bar (depth, move, shell, section, joints…) the left button does the work, so hold the **right** button and drag to rotate
-- **Pan** — Hold the **right** button and drag in the part view; hold the **middle** button and drag anywhere. A middle **click** (no drag) = **Finish / Done** of the current step
-- **Zoom** — Roll the **wheel** — it zooms towards the cursor
+**Rotate** — Hold the **left** button and drag. While sketching or in any step with a bar (depth, move, shell, section, joints…) the left button does the work, so hold the **right** button and drag to rotate
+
+**Pan** — Hold the **right** button and drag in the part view; hold the **middle** button and drag anywhere. A middle **click** (no drag) = **Finish / Done** of the current step
+
+**Zoom** — Roll the **wheel** — it zooms towards the cursor
 
 | Button (top-right of the view)                | What it does                                                                                                                                                                                  |
 |-----------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Iso** **Top** **Front** **Right**           | Jump to a standard view.                                                                                                                                                                      |
-| **Fit** or <kbd>F</kbd>         | Zoom so the whole model fits on screen.                                                                                                                                                       |
+| **Fit** or F                                  | Zoom so the whole model fits on screen.                                                                                                                                                       |
 | Project name (top right, under the buttons)   | The name of the open project.                                                                                                                                                                 |
 | **Grid** (status bar, bottom right)           | Show or hide the grid. **Grid snap** next to it turns snapping to the grid on or off while sketching.                                                                                         |
 | **Normal** (sketch mode)                      | Look straight at the sketch plane.                                                                                                                                                            |
 | Right-click a face or plane → **Normal view** | Look straight at that face (a curved face: square to it where you clicked); the screen's "up" stays as it was.                                                                                |
 | **Visual** (top right, next to Help)          | Appearance of KalpaXi: **Default** (deep teal, matching the start-up picture — the standard look), **Dark**, **Gray** or **Bright** (panels, 3D view and sketch lines). Remembered next time. |
 
-> **Tip:** While sketching, the left button draws: rotate with the **right** button, pan with the **middle** button. The tabs at the bottom left of the view switch between the **Form Space** (modelling) and the [assembly decks](#assembly-decks-joints-constraints).
+> 💡 While sketching, the left button draws: rotate with the **right** button, pan with the **middle** button. The tabs at the bottom left of the view switch between the **Form Space** (modelling) and the [assembly decks](#assembly).
 
 # The toolbar
 
 *The buttons along the top, in three groups.*
 
+<a id="tb-files"></a>
+
 ## The toolbar: project, files and the screen
 
-The toolbar has three groups: **project and files** at the left end (this section), the [modelling tools](#the-toolbar-modelling-tools-and-the-status-bar) in the middle and the [analysis, checks and look](#the-toolbar-analysis-checks-undo-look-and-help) at the right end.
+The toolbar has three groups: **project and files** at the left end (this section), the [modelling tools](#tb-model) in the middle and the [analysis, checks and look](#tb-analysis) at the right end.
 
-![Project and file buttons, and the parts of the screen around the model](images/01-toolbar-files-and-screen.webp)
+[![Project and file buttons, and the parts of the screen around the model](public/help-img/01-toolbar-files-and-screen.webp)](public/help-img/01-toolbar-files-and-screen.webp "Open full size")
 
-*Project and file buttons, and the parts of the screen around the model*
+Project and file buttons, and the parts of the screen around the model · click to enlarge
 
-| Button                                                            | What it does                                                                                                                 |
-|-------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
-| **New**                                                           | Starts a new project. All the files of a project (the `.kxi` file and its study folders) are kept in its own project folder. |
-| **Open**                                                          | Opens a saved project (`.kxi`).                                                                                              |
-| **Close**                                                         | Closes the project and starts with an empty model (asks to save first).                                                      |
-| **Save** <kbd>Ctrl</kbd>+<kbd>S</kbd> | Saves the project.                                                                                                           |
-| **Save as**                                                       | A new name or folder, or a STEP file — of the whole model or of one solid.                                                   |
-| **Import**                                                        | Adds a STEP file (as a solid) or another `.kxi` project.                                                                     |
-| **Export**                                                        | STEP (solid), STL (3D printing), DXF (a sketch).                                                                             |
+| Button          | What it does                                                                                                                 |
+|-----------------|------------------------------------------------------------------------------------------------------------------------------|
+| **New**         | Starts a new project. All the files of a project (the `.kxi` file and its study folders) are kept in its own project folder. |
+| **Open**        | Opens a saved project (`.kxi`).                                                                                              |
+| **Close**       | Closes the project and starts with an empty model (asks to save first).                                                      |
+| **Save** Ctrl+S | Saves the project.                                                                                                           |
+| **Save as**     | A new name or folder, or a STEP file — of the whole model or of one solid.                                                   |
+| **Import**      | Adds a STEP file (as a solid) or another `.kxi` project.                                                                     |
+| **Export**      | STEP (solid), STL (3D printing), DXF (a sketch).                                                                             |
 
 Around the model:
 
-- **View buttons** (top right of the view): **Iso** **Top** **Front** **Right** and **Fit** (<kbd>F</kbd>); **\# Solids** shows or hides the solid numbers. Under them, the **project name**.
+- **View buttons** (top right of the view): **Iso** **Top** **Front** **Right** and **Fit** (F); **\# Solids** shows or hides the solid numbers. Under them, the **project name**.
 - **Datum planes** XY, YZ, XZ — click one to start a sketch on it (**Planes** in the status bar shows or hides them).
 - **Axis triad** (bottom right): the X, Y, Z directions as you turn the view.
 - **Tabs**: **Form Space** (make and edit the solids), **Assembly +** (add an assembly deck), **Drawing +** (add a 2D drawing).
 
-More about the save, open and export windows: [Saving, opening, exporting](#saving-opening-exporting).
+More about the save, open and export windows: [Saving, opening, exporting](#files).
+
+<a id="tb-model"></a>
 
 ## The toolbar: modelling tools and the status bar
 
 The middle of the toolbar holds the tools that make and change the solids. They work in the Form Space; while you sketch or are in a step they wait until you finish.
 
-![The modelling tools of the main toolbar, Threads at the right of the second row, and the status bar](images/02-toolbar-modelling-and-status.webp)
+[![The modelling tools of the main toolbar, Threads at the right of the second row, and the status bar](public/help-img/02-toolbar-modelling-and-status.webp)](public/help-img/02-toolbar-modelling-and-status.webp "Open full size")
 
-*The modelling tools of the main toolbar, Threads at the right of the second row, and the status bar*
+The modelling tools of the main toolbar, Threads at the right of the second row, and the status bar · click to enlarge
 
-| Tool                                             | What it does                                                                                      |
-|--------------------------------------------------|---------------------------------------------------------------------------------------------------|
-| **Sketch** <kbd>K</kbd>            | A new sketch on a plane or a flat face — [Making a sketch](#making-a-sketch).                              |
-| **Extrude** <kbd>E</kbd> · **Cut** | Pull a sketch into a solid, or remove material with it: depth, flip, both sides, up to a surface. |
-| **Revolve**                                      | Turn a sketch around an axis.                                                                     |
-| **Fillet** · **Chamfer**                         | Round edges (also R1 → R2 along an edge) · bevel edges (equal, two distances, distance + angle).  |
-| **Shell**                                        | Hollow a solid: faces to open, wall thickness.                                                    |
-| **Boolean**                                      | Combine or subtract solids (several at once), or cut a solid by a surface.                        |
-| **Mirror** · **Pattern**                         | Copy a solid about a plane · repeat a feature or solid in a row or a circle.                      |
-| **Explode**                                      | Assembly decks only: spread the parts apart.                                                      |
-| **Threads** (right end of the second row)        | Select a hole or a shaft face, then M1 … M24: a hole gets the tap drill Ø, a shaft the nominal Ø. |
+| Tool                                      | What it does                                                                                      |
+|-------------------------------------------|---------------------------------------------------------------------------------------------------|
+| **Sketch** K                              | A new sketch on a plane or a flat face — [Making a sketch](#sketch).                              |
+| **Extrude** E · **Cut**                   | Pull a sketch into a solid, or remove material with it: depth, flip, both sides, up to a surface. |
+| **Revolve**                               | Turn a sketch around an axis.                                                                     |
+| **Fillet** · **Chamfer**                  | Round edges (also R1 → R2 along an edge) · bevel edges (equal, two distances, distance + angle).  |
+| **Shell**                                 | Hollow a solid: faces to open, wall thickness.                                                    |
+| **Boolean**                               | Combine or subtract solids (several at once), or cut a solid by a surface.                        |
+| **Mirror** · **Pattern**                  | Copy a solid about a plane · repeat a feature or solid in a row or a circle.                      |
+| **Explode**                               | Assembly decks only: spread the parts apart.                                                      |
+| **Threads** (right end of the second row) | Select a hole or a shaft face, then M1 … M24: a hole gets the tap drill Ø, a shaft the nominal Ø. |
 
-How each tool is used: [Making 3D geometry](#making-3d-geometry).
+How each tool is used: [Making 3D geometry](#geometry).
 
 ### The status bar
 
@@ -181,23 +248,25 @@ How each tool is used: [Making 3D geometry](#making-3d-geometry).
 | **Dimensions**           | Show the sizes of lines, circles and arcs in sketches.                                                |
 | **Grid** · **Grid snap** | Show the grid · snap to it while sketching.                                                           |
 
+<a id="tb-analysis"></a>
+
 ## The toolbar: analysis, checks, undo, look and Help
 
-![The right end of the toolbar: section view, the analyses, the molding check, undo / redo, Visual and Help](images/03-toolbar-analysis-and-tools.webp)
+[![The right end of the toolbar: section view, the analyses, the molding check, undo / redo, Visual and Help](public/help-img/03-toolbar-analysis-and-tools.webp)](public/help-img/03-toolbar-analysis-and-tools.webp "Open full size")
 
-*The right end of the toolbar: section view, the analyses, the molding check, undo / redo, Visual and Help*
+The right end of the toolbar: section view, the analyses, the molding check, undo / redo, Visual and Help · click to enlarge
 
-| Button                               | What it is for                                                                                                                                                                                                                       |
-|--------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Section**                          | Cut the model open to look inside — up to 4 sections, in the model, the assembly decks and the results ([Section view](#section-view)).                                                                                                   |
-| **Mesh&FEM**                         | Meshes a solid (Gmsh) and solves it (CalculiX): **stress**, **thermal** or **thermal + stress**, with supports, forces, pressures, gravity, temperatures, convection, heat flux, radiation and heat generation ([Mesh & FEM](#mesh--fem--stress-and-thermal-analysis)). |
-| **Results**                          | Plots the results of any study of the project — displacement, stresses, safety factor, temperature — and adds load cases together ([Results](#results)).                                                                             |
-| **Fatigue**                          | Turns the stress studies into fatigue damage and life with pyLife ([Fatigue](#fatigue-pylife)).                                                                                                                                             |
-| **Flow** · **AI**                    | CFD set-up for SU2 and an AI assistant — built, frozen in this release ([Flow and AI](#flow-and-ai-frozen)).                                                                                                                                        |
-| **Mold**                             | Injection-molding check: walls, draft, undercuts, ribs, gates ([Molding check](#molding-check-injection-molding)).                                                                                                                                              |
-| Undo / Redo                          | A step back or forward — <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>.                                                                                        |
-| **Visual**                           | The look of KalpaXi: Default, Dark, Gray or Bright.                                                                                                                                                                                  |
-| **Help** <kbd>F1</kbd> | This guide.                                                                                                                                                                                                                          |
+| Button            | What it is for                                                                                                                                                                                                                       |
+|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Section**       | Cut the model open to look inside — up to 4 sections, in the model, the assembly decks and the results ([Section view](#section)).                                                                                                   |
+| **Mesh&FEM**      | Meshes a solid (Gmsh) and solves it (CalculiX): **stress**, **thermal** or **thermal + stress**, with supports, forces, pressures, gravity, temperatures, convection, heat flux, radiation and heat generation ([Mesh & FEM](#fea)). |
+| **Results**       | Plots the results of any study of the project — displacement, stresses, safety factor, temperature — and adds load cases together ([Results](#results)).                                                                             |
+| **Fatigue**       | Turns the stress studies into fatigue damage and life with pyLife ([Fatigue](#fatigue)).                                                                                                                                             |
+| **Flow** · **AI** | CFD set-up for SU2 and an AI assistant — built, frozen in this release ([Flow and AI](#cfd)).                                                                                                                                        |
+| **Mold**          | Injection-molding check: walls, draft, undercuts, ribs, gates ([Molding check](#mold)).                                                                                                                                              |
+| Undo / Redo       | A step back or forward — Ctrl+Z / Ctrl+Y.                                                                                                                                                                                            |
+| **Visual**        | The look of KalpaXi: Default, Dark, Gray or Bright.                                                                                                                                                                                  |
+| **Help** F1       | This guide.                                                                                                                                                                                                                          |
 
 In short, the analysis chain is: **Mesh&FEM** sets up a study on a solid (or several solids of an assembly) — material, supports, loads, mesh — and runs CalculiX. **Results** shows any study that has run, also after the project is reopened, and can add several studies together with factors. **Fatigue** takes one or more of those stress studies as load cases, each with its load range, number of cycles and mean-stress model, and gives the damage and life at every node. **Mold** checks a solid against injection-molding rules and colours the part where a rule is not met. Each has its own chapter below.
 
@@ -205,30 +274,32 @@ In short, the analysis chain is: **Mesh&FEM** sets up a study on a solid (or sev
 
 *From a sketch to a finished solid.*
 
+<a id="workflow"></a>
+
 ## How a part is made
 
 Every solid starts as a flat 2D drawing (a **sketch**) that is turned into 3D by a **feature**.
 
-1 · Sketch on a plane → 2 · Draw a closed shape → 3 · Add dimensions → 4 · Finish → 5 · Extrude / Revolve → 6 · Sketch on a face, cut, fillet…
+1 · Sketch on a plane→ 2 · Draw a closed shape→ 3 · Add dimensions→ 4 · Finish→ 5 · Extrude / Revolve→ 6 · Sketch on a face, cut, fillet…
 
 The left-hand **Model** list keeps the full history. Click a feature to change its values in the right-hand panel, double-click it to edit it; the part rebuilds automatically.
 
 ### The left side: Model tree and Solids
 
-![The Model tree, the Solids list with its buttons — and how to find the feature that made a face](images/04-left-side-model-and-solids.webp)
+[![The Model tree, the Solids list with its buttons — and how to find the feature that made a face](public/help-img/04-left-side-model-and-solids.webp)](public/help-img/04-left-side-model-and-solids.webp "Open full size")
 
-*The Model tree, the Solids list with its buttons — and how to find the feature that made a face*
+The Model tree, the Solids list with its buttons — and how to find the feature that made a face · click to enlarge
 
 - **Model** lists every sketch and feature in build order. Click one: its settings open in the right panel. Double-click: edit it (a sketch opens, an extrude shows its depth handle). Right-click: more commands. The **eye** hides or shows a sketch, or switches a feature off (suppress) and on; the **bin** deletes it.
-- **Solids** lists each separate solid with the number shown on the model. Click a solid for its properties; right-click it to rename, colour, lock and more. Its five buttons: **hide / show**, **transparent**, **lock**, **export** (that solid alone, STEP or `.kxi`) and **delete** (with the features that make it, after asking) — see [Solids: colour, name, lock](#solids-colour-name-lock).
+- **Solids** lists each separate solid with the number shown on the model. Click a solid for its properties; right-click it to rename, colour, lock and more. Its five buttons: **hide / show**, **transparent**, **lock**, **export** (that solid alone, STEP or `.kxi`) and **delete** (with the features that make it, after asking) — see [Solids: colour, name, lock](#solids).
 
-> **Tip:** **Which sketch or extrude made this face?** ① Click the face in the view: it turns orange. ② The feature that made it and its sketch light up **orange** in the Model tree. ③ The status bar names them, e.g. “Made by Extrude2 (Sketch2)”. Double-click the lit feature to change it.
+> 💡 **Which sketch or extrude made this face?** ① Click the face in the view: it turns orange. ② The feature that made it and its sketch light up **orange** in the Model tree. ③ The status bar names them, e.g. “Made by Extrude2 (Sketch2)”. Double-click the lit feature to change it.
 
 ### Right-click on a face, the second row and the right panel
 
-![Right-click menu of a face, the sketch tools in the second row, and the right-hand panel](images/05-right-click-second-row-and-right-panel.webp)
+[![Right-click menu of a face, the sketch tools in the second row, and the right-hand panel](public/help-img/05-right-click-second-row-and-right-panel.webp)](public/help-img/05-right-click-second-row-and-right-panel.webp "Open full size")
 
-*Right-click menu of a face, the sketch tools in the second row, and the right-hand panel*
+Right-click menu of a face, the sketch tools in the second row, and the right-hand panel · click to enlarge
 
 | Right-click a face                                                      | What it does                                                                                      |
 |-------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
@@ -237,133 +308,145 @@ The left-hand **Model** list keeps the full history. Click a feature to change i
 | Move this solid…                                                        | Slide the solid with the mouse or type X, Y, Z.                                                   |
 | Boolean with another solid… · Cut another solid with this face's plane… | Combine or subtract with other solids; cut another solid with the face's plane.                   |
 | Mirror this solid… · Pattern this solid…                                | Copy the solid about a plane, or in a row or a circle.                                            |
-| Properties                                                              | Material, manufacturing method, mass, centre of gravity, inertia ([Mass properties](#mass-properties)). |
+| Properties                                                              | Material, manufacturing method, mass, centre of gravity, inertia ([Mass properties](#massprops)). |
 | Face colour · Solid colour                                              | Colour the face or the whole solid; the striped swatch = back to the default.                     |
 
 The **second row** holds the sketch tools. They wake up in a sketch: on the left the **step label** (what you are doing now) and **Finish**, then the **Draw**, **Edit**, **Constraints** and **Dimensions** groups — each described in the sections below. A ▾ next to a button opens more tools of that kind. **Threads** sits at the right end and works outside a sketch.
 
 The **right panel**, with nothing selected, shows: **Solid body** — the volume, surface area, size in X, Y, Z and the mass if it were printed in PLA (of the whole model); **Getting started** — the four steps to a first part (sketch, draw and dimension, finish, extrude); and **Mouse** — what the buttons do in the view. When something is selected it shows that item's settings instead.
 
+<a id="sketch"></a>
+
 ## Making a sketch
 
 ### Start a sketch
 
-1.  Click **Sketch** in the toolbar (or press <kbd>K</kbd>).
+1.  Click **Sketch** in the toolbar (or press K).
 2.  Click one of the three origin planes — **XY** (top), **XZ** (front), **YZ** (right) — or a **flat face** of the solid. The buttons in the right panel pick a plane too.
 3.  A grid appears on the plane and the **Line** tool is ready. The view stays as it was — press **Normal** (top right) to look straight at the plane. The sketch tools are in the **second bar under the main toolbar** (always there, frozen until you sketch), with the sketch's name and plane on the left and **Finish** at **both ends**. The main toolbar stays in view but is locked until you finish — only **Help** and **Visual** still work.
 
-> **Tip:** **Turning the view while sketching:** hold the **right** button and drag (any tool) — the tool you had stays on afterwards. You keep drawing on the sketch plane in the turned view: points land on the plane where you click. **Normal** turns it back square to the sketch.
+> 💡 **Turning the view while sketching:** hold the **right** button and drag (any tool) — the tool you had stays on afterwards. You keep drawing on the sketch plane in the turned view: points land on the plane where you click. **Normal** turns it back square to the sketch.
 
-> **Tip:** **Quicker:** left-click a flat face or plane (it turns orange), then right-click → **New sketch on this face**.
+> 💡 **Quicker:** left-click a flat face or plane (it turns orange), then right-click → **New sketch on this face**.
 
 ### Drawing tools
 
-| Tool      | Key                        | How to draw                                                                                                                                                        |
-|-----------|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Line      | <kbd>L</kbd> | Click a start point, then each next point. Keeps going as a chain; <kbd>Esc</kbd> or right-click ends it. Clicking the first point closes the shape. |
-| Rectangle | <kbd>R</kbd> | Click two opposite corners.                                                                                                                                        |
-| Circle    | <kbd>C</kbd> | Click the centre, then a point on the rim.                                                                                                                         |
-| Circle 3P |                            | Click three points on the circle.                                                                                                                                  |
-| Arc 3P    | <kbd>A</kbd> | Click the start, the end, then a point the arc passes through.                                                                                                     |
-| Arc Ctr   |                            | Click the centre, the start (sets the radius), then the end (anticlockwise).                                                                                       |
-| B-spline  | <kbd>B</kbd> | Click control points; <kbd>Enter</kbd>, double-click or right-click to finish. Click the first point again to close it.                              |
-| Point     | <kbd>P</kbd> | A single point, handy for dimensions and constraints.                                                                                                              |
+| Tool      | Key | How to draw                                                                                                                               |
+|-----------|-----|-------------------------------------------------------------------------------------------------------------------------------------------|
+| Line      | L   | Click a start point, then each next point. Keeps going as a chain; Esc or right-click ends it. Clicking the first point closes the shape. |
+| Rectangle | R   | Click two opposite corners.                                                                                                               |
+| Circle    | C   | Click the centre, then a point on the rim.                                                                                                |
+| Circle 3P |     | Click three points on the circle.                                                                                                         |
+| Arc 3P    | A   | Click the start, the end, then a point the arc passes through.                                                                            |
+| Arc Ctr   |     | Click the centre, the start (sets the radius), then the end (anticlockwise).                                                              |
+| B-spline  | B   | Click control points; Enter, double-click or right-click to finish. Click the first point again to close it.                              |
+| Point     | P   | A single point, handy for dimensions and constraints.                                                                                     |
 
 ### Helpers while drawing
 
 - **Snapping** — the cursor jumps to existing points (they join), onto lines/circles (the point stays on them) and to the grid. Turn grid snapping off with **Grid snap** in the status bar.
 - **Horizontal / vertical** — a line drawn within 3° of level or upright snaps straight and gets an H or V marker.
 - **Closed shapes are shaded blue** — only shaded areas become solid.
-- **Construction lines** (<kbd>G</kbd> on selected curves) are dashed helpers that don't become solid — useful as a revolve axis or a reference.
+- **Construction lines** (G on selected curves) are dashed helpers that don't become solid — useful as a revolve axis or a reference.
 
 ### Finish
 
-Click **Finish** (at either end of the sketch bar), click the **middle** mouse button, press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>, or right-click → **Finish sketch**. The sketch tools freeze again and the main toolbar works. To change a sketch later, double-click it in the Model list. The eye button in the list hides or shows a sketch (or switches a feature off); the bin deletes it.
+Click **Finish** (at either end of the sketch bar), click the **middle** mouse button, press Ctrl+Enter, or right-click → **Finish sketch**. The sketch tools freeze again and the main toolbar works. To change a sketch later, double-click it in the Model list. The eye button in the list hides or shows a sketch (or switches a feature off); the bin deletes it.
+
+<a id="edit"></a>
 
 ## Editing a sketch
 
-| Action                                 | How                                                                                                                 |
-|----------------------------------------|---------------------------------------------------------------------------------------------------------------------|
-| Select                                 | <kbd>S</kbd>, then click; <kbd>Shift</kbd>+click adds to the selection.                 |
-| Move                                   | Drag a point, a line or a circle's rim. Constraints and locked dimensions are kept while you drag.                  |
-| Join points                            | Drag a point onto another point (they become one) or onto a line/circle (it stays on it).                           |
-| Delete                                 | Select and press <kbd>Del</kbd>.                                                                      |
-| Trim <kbd>X</kbd>        | Click the piece of a curve to cut away; it is removed up to the nearest crossings (shown red first).                |
-| Extend <kbd>W</kbd>      | Click near the end of a line/arc; it stretches to the next curve it would hit.                                      |
-| Join corner <kbd>J</kbd> | Click two curves; both are extended or trimmed to meet in a sharp corner.                                           |
-| Project <kbd>U</kbd>     | Copies an edge of the solid (or a curve of another sketch) into this sketch as fixed geometry.                      |
-| Undo / Redo                            | <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> |
+| Action        | How                                                                                                  |
+|---------------|------------------------------------------------------------------------------------------------------|
+| Select        | S, then click; Shift+click adds to the selection.                                                    |
+| Move          | Drag a point, a line or a circle's rim. Constraints and locked dimensions are kept while you drag.   |
+| Join points   | Drag a point onto another point (they become one) or onto a line/circle (it stays on it).            |
+| Delete        | Select and press Del.                                                                                |
+| Trim X        | Click the piece of a curve to cut away; it is removed up to the nearest crossings (shown red first). |
+| Extend W      | Click near the end of a line/arc; it stretches to the next curve it would hit.                       |
+| Join corner J | Click two curves; both are extended or trimmed to meet in a sharp corner.                            |
+| Project U     | Copies an edge of the solid (or a curve of another sketch) into this sketch as fixed geometry.       |
+| Undo / Redo   | Ctrl+Z / Ctrl+Y                                                                                      |
 
-> **Tip:** Right-click anywhere in a sketch for a menu with **every** sketch command.
+> 💡 Right-click anywhere in a sketch for a menu with **every** sketch command.
+
+<a id="constraints"></a>
 
 ## Constraints
 
 Constraints are rules the sketch must obey. Select the items first, then click the button (or press the key).
 
-| Constraint               | Key                                                     | Select                                       |
-|--------------------------|---------------------------------------------------------|----------------------------------------------|
-| Coincident               |                                                         | Two points (they become one)                 |
-| On curve                 | <kbd>O</kbd>                              | A point and a line/circle/arc                |
-| Horizontal / Vertical    | <kbd>H</kbd> / <kbd>V</kbd> | Lines (or two points)                        |
-| Parallel / Perpendicular |                                                         | Two lines                                    |
-| Tangent                  | <kbd>T</kbd>                              | A line and a circle/arc, or two circles/arcs |
-| Equal                    | <kbd>E</kbd>                              | Two or more lines, or circles/arcs           |
-| Fix                      |                                                         | Points or curves to pin in place             |
+| Constraint               | Key   | Select                                       |
+|--------------------------|-------|----------------------------------------------|
+| Coincident               |       | Two points (they become one)                 |
+| On curve                 | O     | A point and a line/circle/arc                |
+| Horizontal / Vertical    | H / V | Lines (or two points)                        |
+| Parallel / Perpendicular |       | Two lines                                    |
+| Tangent                  | T     | A line and a circle/arc, or two circles/arcs |
+| Equal                    | E     | Two or more lines, or circles/arcs           |
+| Fix                      |       | Points or curves to pin in place             |
 
 The status bar shows how many **degrees of freedom** are left. At 0 the sketch turns **green — fully constrained**. A constraint that would contradict the others is refused, so the sketch never breaks.
+
+<a id="dims"></a>
 
 ## Dimensions
 
 ### Sizes are shown automatically
 
-Every line shows its length, every circle its diameter (Ø) and every arc its radius (R). These are **unlocked** `25 🔓` — they follow the shape as you drag it.
+Every line shows its length, every circle its diameter (Ø) and every arc its radius (R). These are **unlocked** 25 🔓 — they follow the shape as you drag it.
 
 ### Change a size
 
 1.  **Double-click** the number.
-2.  Type the new value and press <kbd>Enter</kbd>. Simple maths works too, e.g. `25.4*2`.
+2.  Type the new value and press Enter. Simple maths works too, e.g. `25.4*2`.
 3.  The shape resizes to match.
 
 ### Lock a size
 
-Click the small **lock icon** on the label. A **locked** dimension `25 🔒` is enforced: dragging can't change it and it can't be edited until you click the lock again to unlock it.
+Click the small **lock icon** on the label. A **locked** dimension 25 🔒 is enforced: dragging can't change it and it can't be edited until you click the lock again to unlock it.
 
 ### Dimension tools
 
-| Tool      | Key                                                       | Pick                                                                                                                                                                 |
-|-----------|-----------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Dim**   | <kbd>D</kbd>                                | A line → its length; a circle → diameter; an arc → radius; two points, a point and a line, or two parallel lines → the distance between them; two lines → the angle. |
-| **H dim** | <kbd>Shift</kbd>+<kbd>H</kbd> | Distance measured **horizontally**: one line → its width; two items → their horizontal spacing.                                                                      |
-| **V dim** | <kbd>Shift</kbd>+<kbd>V</kbd> | Distance measured **vertically**: one line → its height; two items → their vertical spacing.                                                                         |
-| **Angle** | <kbd>N</kbd>                                | One line → its angle from horizontal; two lines → the angle between them.                                                                                            |
+| Tool      | Key     | Pick                                                                                                                                                                 |
+|-----------|---------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Dim**   | D       | A line → its length; a circle → diameter; an arc → radius; two points, a point and a line, or two parallel lines → the distance between them; two lines → the angle. |
+| **H dim** | Shift+H | Distance measured **horizontally**: one line → its width; two items → their horizontal spacing.                                                                      |
+| **V dim** | Shift+V | Distance measured **vertically**: one line → its height; two items → their vertical spacing.                                                                         |
+| **Angle** | N       | One line → its angle from horizontal; two lines → the angle between them.                                                                                            |
 
 With nothing selected, press the key (or button) and then click the items. Click the first item and then empty space to dimension a single line. With items already selected, the key applies straight away.
 
-> **Tip:** **Dimension to the solid:** when sketching on a face, the solid's edges in that plane show as purple dotted lines. You can pick them like your own lines, e.g. "hole centre 15 mm from the edge".
+> 💡 **Dimension to the solid:** when sketching on a face, the solid's edges in that plane show as purple dotted lines. You can pick them like your own lines, e.g. "hole centre 15 mm from the edge".
 
-> **Tip:** **Auto locate** (status bar): each new, unconnected shape gets an unlocked dimension placing it from the nearest existing point or line. Lock it to fix the position.
+> 💡 **Auto locate** (status bar): each new, unconnected shape gets an unlocked dimension placing it from the nearest existing point or line. Lock it to fix the position.
+
+<a id="geometry"></a>
 
 ## Making 3D geometry
 
-| Feature                                | What it does                                                                                                                                                           | Settings (right panel)                                                                                                                                                                       |
-|----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Extrude** <kbd>E</kbd> | Pushes the closed shapes of a sketch into a solid.                                                                                                                     | Sketch, distance, direction (along the normal / reversed / both sides), operation: **Add (join)**, **New solid (separate)**, **Cut**, **Intersect**.                                         |
-| **Cut**                                | Same as Extrude but removes material (starts reversed, into the solid).                                                                                                | As Extrude.                                                                                                                                                                                  |
-| **Revolve**                            | Spins a shape around an axis (a pulley, a cup…).                                                                                                                       | Axis: the sketch's horizontal or vertical axis, or any line in the sketch (a construction line is ideal); angle (360 = full turn).                                                           |
-| **Fillet**                             | Rounds edges.                                                                                                                                                          | Radius — typed, or **hold the left button and drag** away from an edge. Click edges to add / remove them, then **Done**. **Variable radius**: R1 and R2 at the two ends of one edge (below). |
-| **Chamfer**                            | Bevels edges.                                                                                                                                                          | Type: **Equal distance**, **Two distances (D1 × D2)** or **Distance + angle**; sizes typed or dragged (below).                                                                               |
-| **Shell**                              | Hollows the solid, leaving walls, with the faces you pick left open.                                                                                                   | Wall thickness — typed or dragged; faces to open (below).                                                                                                                                    |
-| Create a plane                         | Right-click a flat or curved face → **Create a plane…**: a reference plane to sketch on.                                                                               | Turn it about an axis by dragging, align to X / Y / Z, set an angle, or click a straight edge as the axis.                                                                                   |
-| Extrude / Cut this face                | Right-click a flat face: pulls it out 10 mm or pushes it in 5 mm.                                                                                                      | Distance, direction.                                                                                                                                                                         |
-| Move solid                             | Right-click a face → **Move this solid…**, then drag it with the left button (see below).                                                                              | Move X / Y / Z (mm) in the bar; rotation about X, Y or Z in the panel afterwards.                                                                                                            |
-| **Boolean**                            | Combines solids into one, subtracts solids from another, or **cuts a solid in two along a plane or a sketched line**. The result is a **new solid with a new number**. | Combine / Subtract / Cut by surface, the solids, the cutting plane or line, keep or delete each original (see below).                                                                        |
-| **Import**                             | Brings in a STEP file as a solid.                                                                                                                                      | Add / new solid / cut / intersect.                                                                                                                                                           |
+| Feature                 | What it does                                                                                                                                                           | Settings (right panel)                                                                                                                                                                       |
+|-------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Extrude** E           | Pushes the closed shapes of a sketch into a solid.                                                                                                                     | Sketch, distance, direction (along the normal / reversed / both sides), operation: **Add (join)**, **New solid (separate)**, **Cut**, **Intersect**.                                         |
+| **Cut**                 | Same as Extrude but removes material (starts reversed, into the solid).                                                                                                | As Extrude.                                                                                                                                                                                  |
+| **Revolve**             | Spins a shape around an axis (a pulley, a cup…).                                                                                                                       | Axis: the sketch's horizontal or vertical axis, or any line in the sketch (a construction line is ideal); angle (360 = full turn).                                                           |
+| **Fillet**              | Rounds edges.                                                                                                                                                          | Radius — typed, or **hold the left button and drag** away from an edge. Click edges to add / remove them, then **Done**. **Variable radius**: R1 and R2 at the two ends of one edge (below). |
+| **Chamfer**             | Bevels edges.                                                                                                                                                          | Type: **Equal distance**, **Two distances (D1 × D2)** or **Distance + angle**; sizes typed or dragged (below).                                                                               |
+| **Shell**               | Hollows the solid, leaving walls, with the faces you pick left open.                                                                                                   | Wall thickness — typed or dragged; faces to open (below).                                                                                                                                    |
+| Create a plane          | Right-click a flat or curved face → **Create a plane…**: a reference plane to sketch on.                                                                               | Turn it about an axis by dragging, align to X / Y / Z, set an angle, or click a straight edge as the axis.                                                                                   |
+| Extrude / Cut this face | Right-click a flat face: pulls it out 10 mm or pushes it in 5 mm.                                                                                                      | Distance, direction.                                                                                                                                                                         |
+| Move solid              | Right-click a face → **Move this solid…**, then drag it with the left button (see below).                                                                              | Move X / Y / Z (mm) in the bar; rotation about X, Y or Z in the panel afterwards.                                                                                                            |
+| **Boolean**             | Combines solids into one, subtracts solids from another, or **cuts a solid in two along a plane or a sketched line**. The result is a **new solid with a new number**. | Combine / Subtract / Cut by surface, the solids, the cutting plane or line, keep or delete each original (see below).                                                                        |
+| **Import**              | Brings in a STEP file as a solid.                                                                                                                                      | Add / new solid / cut / intersect.                                                                                                                                                           |
 
 ### Extrude both ways, or up to a surface
 
 - **Both** (in the depth bar or the extrude's panel): the shape goes out on both sides of the sketch; **Depth 2** sets the other side's depth (empty = the same as Depth).
 - **To surface**: click the face the extrude (or cut) should run up to. A flat face is used as its whole plane, a curved face as it is. The panel shows **Extends to** with the face; **Change…** picks another face, **Distance** goes back to a typed depth.
 - From a sketch on a solid's face the extrude asks: **Join Solid N**, **New separate solid** or **Join to another solid…** (click it). If the new shape does not touch the solid it should join, KalpaXi warns “two solids are formed due to non continuity”.
+
+<a id="threads"></a>
 
 ### Threads (ISO metric M1 – M24)
 
@@ -373,7 +456,9 @@ With nothing selected, press the key (or button) and then click the items. Click
 
 The thread is a feature in the tree: click it to change the size. Drawings show it with the thread callout and cosmetic thread lines.
 
-> **Tip:** **Boolean with several solids:** in the Boolean window tick **Also add** / **Also remove** to combine or subtract more solids in one go.
+> 💡 **Boolean with several solids:** in the Boolean window tick **Also add** / **Also remove** to combine or subtract more solids in one go.
+
+<a id="boolean"></a>
 
 ### Boolean: Combine and Subtract solids
 
@@ -390,6 +475,8 @@ With **Add (join)** a new extrude melts into every solid it touches. To keep it 
 - Combine needs the solids to touch or overlap (otherwise they can't become one solid); Subtract needs B to overlap A. If Subtract cuts A into pieces, each piece is a new solid.
 - After a Boolean (or a New solid), later features work solid by solid: an Add extrude joins only the solids it touches, a Move moves one solid without merging it into others, a fillet rounds the picked edges on each solid that has them.
 
+<a id="cutsurface"></a>
+
 ### Boolean: Cut by surface (with a plane or a line)
 
 Splits one solid into two pieces along a flat **plane**, or along a **line** (or a chain of lines) drawn in a sketch — like sawing the part. It works with a single solid, so the Boolean button is available as soon as there is one solid.
@@ -405,16 +492,16 @@ Splits one solid into two pieces along a flat **plane**, or along a **line** (or
 - Each piece is a new solid with the next free number. The **Cut by surface** feature stays in the tree: click it to change **Cut with**, **Keep** or **Keep original**; move or edit the plane or the sketch and the cut follows.
 - "The cutting surface doesn't pass through the solid" — move the plane or the line so it crosses the part. "… must form one open chain" — the sketch has a closed shape or a branch; draw a single open line chain.
 
-> **Tip:** Typical uses: split a housing into a lid and a base (cut by a plane, keep both), cut a part in half to model only one side, or trim a part along a stepped line drawn in a sketch.
+> 💡 Typical uses: split a housing into a lid and a base (cut by a plane, keep both), cut a part in half to model only one side, or trim a part along a stepped line drawn in a sketch.
 
 ### Shell
 
 1.  Click **Shell** in the toolbar.
 2.  **Click the faces to open** (they turn orange); click one again to keep it closed.
 3.  **Hold the left button and drag** from a face: the wall thickness follows the cursor and the hollowed solid shows while you drag — or type the **Thickness** in the bar. Walls go inwards.
-4.  **Done** (either end of the bar, <kbd>Enter</kbd> or a middle click) — or **Cancel** (<kbd>Esc</kbd>).
+4.  **Done** (either end of the bar, Enter or a middle click) — or **Cancel** (Esc).
 
-> **Tip:** If the inside walls would run into other features (a hole or pocket deeper than the wall, a round smaller than the wall), OpenCascade can't make the shell: KalpaXi says so instead of making a broken solid. Use a thinner wall, or switch off the feature in the way.
+> 💡 If the inside walls would run into other features (a hole or pocket deeper than the wall, a round smaller than the wall), OpenCascade can't make the shell: KalpaXi says so instead of making a broken solid. Use a thinner wall, or switch off the feature in the way.
 
 ### Chamfer options
 
@@ -428,7 +515,7 @@ In the fillet bar tick **Variable radius**: the fillet goes from **R1** at one e
 
 ### Setting the depth with the mouse
 
-After **Extrude** or **Cut** (or right-click a face → **Extrude this face** / **Cut into this face**) a bar opens under the main toolbar and the new shape is shown **see-through** (blue for an extrude, red for a cut). **Hold the left button and move the mouse**: the depth follows the cursor along the sketch's normal, and stops following when you let go. Type an exact **Depth** in the bar, **Flip** it to the other side, then **Finish** (<kbd>Enter</kbd>) — or **Cancel** (<kbd>Esc</kbd>). The main toolbar is locked until then. Turn the view with the right button, pan with the middle one; a middle click = Finish. Later: double-click the feature (or **Drag depth** in its panel) to drag it again.
+After **Extrude** or **Cut** (or right-click a face → **Extrude this face** / **Cut into this face**) a bar opens under the main toolbar and the new shape is shown **see-through** (blue for an extrude, red for a cut). **Hold the left button and move the mouse**: the depth follows the cursor along the sketch's normal, and stops following when you let go. Type an exact **Depth** in the bar, **Flip** it to the other side, then **Finish** (Enter) — or **Cancel** (Esc). The main toolbar is locked until then. Turn the view with the right button, pan with the middle one; a middle click = Finish. Later: double-click the feature (or **Drag depth** in its panel) to drag it again.
 
 ### Sketch on a solid's face: join, new solid, or which solid to cut
 
@@ -438,7 +525,7 @@ After **Extrude** or **Cut** (or right-click a face → **Extrude this face** / 
 
 ### Moving a solid with the mouse
 
-Right-click a face → **Move this solid…**. The solid gets an orange see-through copy; **hold the left button and drag** it. It slides in the main plane (XY, XZ or YZ) that is most square to your view — from the Top view it moves in XY, from the Front view in XZ; turn the view (right button) to move it in another plane. Steps are 0.5 mm; exact X / Y / Z values can be typed in the bar. **Finish** (<kbd>Enter</kbd>) or **Cancel** (<kbd>Esc</kbd>).
+Right-click a face → **Move this solid…**. The solid gets an orange see-through copy; **hold the left button and drag** it. It slides in the main plane (XY, XZ or YZ) that is most square to your view — from the Top view it moves in XY, from the Front view in XZ; turn the view (right button) to move it in another plane. Steps are 0.5 mm; exact X / Y / Z values can be typed in the bar. **Finish** (Enter) or **Cancel** (Esc).
 
 ### Sizes under the mouse
 
@@ -447,12 +534,14 @@ Move the mouse over the model and the status bar (bottom) shows the size of what
 ### Example: a plate with a hole
 
 1.  **Sketch** → click **XY**.
-2.  <kbd>R</kbd>: click two corners for a rectangle. <kbd>C</kbd>: draw a circle inside it.
+2.  R: click two corners for a rectangle. C: draw a circle inside it.
 3.  Double-click the rectangle's sizes and type `60` and `40`; double-click the circle's Ø and type `10`. Lock them if you want them fixed.
 4.  **Finish**, then **Extrude**; set the distance to `5`. The circle becomes a hole automatically.
-5.  Click a top edge, right-click → **Fillet**, set the radius, press <kbd>Enter</kbd>.
+5.  Click a top edge, right-click → **Fillet**, set the radius, press Enter.
 
-> **Tip:** Every feature can be renamed, **suppressed** (temporarily switched off) or deleted from the right panel. Clicking empty space shows the volume, size and estimated weight of the part.
+> 💡 Every feature can be renamed, **suppressed** (temporarily switched off) or deleted from the right panel. Clicking empty space shows the volume, size and estimated weight of the part.
+
+<a id="solids"></a>
 
 ## Solids: colour, name, lock
 
@@ -467,7 +556,7 @@ Every separate solid is listed under **Solids** below the feature tree, with its
 | Bin         | Delete the solid and the features that build it. |
 
 - **Colour:** right-click a face → **Solid colour** colours only the solid that face belongs to; the other solids keep theirs. **Face colour** colours just that face and shows over the solid's colour. The number badge in the list takes the solid's colour.
-- **Rename:** right-click a solid in the list → **Rename…** (or double-click its name), type, <kbd>Enter</kbd> (<kbd>Esc</kbd> cancels). The **number never changes**; menus show it as “Solid 1 · Bracket”.
+- **Rename:** right-click a solid in the list → **Rename…** (or double-click its name), type, Enter (Esc cancels). The **number never changes**; menus show it as “Solid 1 · Bracket”.
 - **Lock:** while a solid is locked, its sketches can't be opened and the features that build it can't be edited, switched off or deleted, and the solid can't be deleted. Locked items show a small padlock in the tree and their panel is greyed out (the name stays editable). Unlock with the same button or the right-click menu. The lock covers the features that existed when you locked it.
 
 The name, colour and lock are saved with the project.
@@ -476,13 +565,15 @@ The name, colour and lock are saved with the project.
 
 *Putting parts together, looking inside, weighing them, and drawing them.*
 
+<a id="assembly"></a>
+
 ## Assembly: decks, joints, constraints
 
 A project has tabs at the **bottom left** of the 3D view, like sheets in a spreadsheet. **Form Space** is where solids are made and edited. **Assembly +** adds an **Assembly Deck** (up to 2: Assembly Deck-1 and -2) where solids from the Form Space are put together. **Drawing +** adds a [drawing sheet](#drawing). Click a tab to switch; right-click a deck tab to rename or delete it.
 
-![An assembly deck: the tree, the second row, the right-click menu, the Section view panel and the right-hand column](images/16-assembly-deck.webp)
+[![An assembly deck: the tree, the second row, the right-click menu, the Section view panel and the right-hand column](public/help-img/16-assembly-deck.webp)](public/help-img/16-assembly-deck.webp "Open full size")
 
-*An assembly deck: the tree, the second row, the right-click menu, the Section view panel and the right-hand column*
+An assembly deck: the tree, the second row, the right-click menu, the Section view panel and the right-hand column · click to enlarge
 
 ### What you see in a deck
 
@@ -494,7 +585,7 @@ A project has tabs at the **bottom left** of the 3D view, like sheets in a sprea
 | **Pull component**              | Brings solids of the Form Space — or a whole other deck, as a sub-assembly — into the deck. On its left: the deck's name and what you are doing now.                                                                                                                                                                                                                                                       |
 | **Insert**                      | A bolt in a hole in one go: click the round face of the part going in (near its head), then the hole — same axis, head flush.                                                                                                                                                                                                                                                                              |
 | Constraint buttons              | **Coincident**, **Concentric**, **Distance**, **Normal**, **Parallel**, **Tangent**, **Fix** — click a face on one part, then on the other (below).                                                                                                                                                                                                                                                        |
-| **Smart mate**                  | Drag a face of one part onto a face of another: the constraint is chosen for you (flat on flat: coincident, round on round: concentric, round on flat: tangent). <kbd>Alt</kbd> + drag does it at any time.                                                                                                                                                                                  |
+| **Smart mate**                  | Drag a face of one part onto a face of another: the constraint is chosen for you (flat on flat: coincident, round on round: concentric, round on flat: tangent). Alt + drag does it at any time.                                                                                                                                                                                                           |
 | Deck note · **Tolerance study** | The count of parts and constraints (during a step: what to click next) · gaps and interference from the size tolerances (below).                                                                                                                                                                                                                                                                           |
 | **Explode** (main toolbar)      | Spreads the parts apart with explode lines; **Spread** in the second row sets how far. Press again to collapse. A drawing of the deck can show this as an exploded view.                                                                                                                                                                                                                                   |
 | Right-click a part              | **Move** — drag it; it slides only as its constraints allow and stops when it touches another part · **Normal view** — look straight at that face · **Section view** — opens the panel. On empty space: Pull component, Section view, Fit, Iso / Top / Front.                                                                                                                                              |
@@ -505,7 +596,7 @@ A project has tabs at the **bottom left** of the 3D view, like sheets in a sprea
 1.  **Model the parts** in the Form Space, each as its own solid (extrude with **New solid (separate)**, or import STEP). Give them names (right-click in the Solids list → Rename…) — the names appear in the deck, the parts list and the tolerance study.
 2.  Click **Assembly +** at the bottom left. An empty **Assembly Deck-1** opens and the second bar becomes the assembly bar.
 3.  **Pull component** → tick the solids and how many of each → **Pull**. The **first** part pulled in is **fixed** on the assembly's coordinate system; the others are free.
-4.  **Place the parts** with **constraints** (face to face rules, several per part, below): click the constraint button, click a face of the part that **moves**, then the matching face of the part it goes **to**. **Insert** puts a bolt in a hole in one go; **Smart mate** (or <kbd>Alt</kbd> + drag) picks the constraint for you.
+4.  **Place the parts** with **constraints** (face to face rules, several per part, below): click the constraint button, click a face of the part that **moves**, then the matching face of the part it goes **to**. **Insert** puts a bolt in a hole in one go; **Smart mate** (or Alt + drag) picks the constraint for you.
 5.  Check each part's panel: it shows how many **degrees of freedom** are left (0 = fully placed). Drag a part with **Move** (right-click it) to see how it can still move.
 6.  Optional: **Tolerance study** (right end of the bar) for the gaps and interference between parts from their tolerances (below), **Section** to look inside, and a **Drawing +** of the deck with a parts list.
 7.  **Save** — the decks, their parts, joints and constraints are saved in the `.kxi` project.
@@ -527,7 +618,7 @@ A pulled solid first sits where it is in the Form Space; copies, and anything th
 ### Components
 
 - Each row: **show / hide**, **transparent**, **export** (a STEP file of the part as it sits in the deck) and **remove** (the solid stays in the Form Space).
-- Click a part in the view or the list to pick it; <kbd>Del</kbd> removes it. Its panel shows where it comes from and its position (X / Y / Z shift), which you can type unless a joint places it.
+- Click a part in the view or the list to pick it; Del removes it. Its panel shows where it comes from and its position (X / Y / Z shift), which you can type unless a joint places it.
 - **Right-click a part** in the view: **Move**, **Normal view**, **Section view**.
 
 ### Joints (older files)
@@ -538,17 +629,17 @@ New decks use constraints; joint buttons are no longer in the bar. Joints in pro
 2.  Click the **part that moves** — on the face the joint uses.
 3.  Click the **base part** — on the matching face. The moving part snaps into place.
 
-| Joint       | Pick                                                     | After placing                           | Drag (Move)                                       |
-|-------------|----------------------------------------------------------|-----------------------------------------|---------------------------------------------------|
-| Fixed       | any point on each part                                   | locked where it is                      | can't move                                        |
-| Mate        | a flat face on each                                      | faces flush, the clicked spots together | slides over the face, no turning                  |
-| Revolute    | a round face (its axis) or a flat face (its normal)      | axes lined up                           | turns about the axis                              |
-| Slider      | as Revolute                                              | axes lined up                           | slides along the axis                             |
-| Cylindrical | as Revolute                                              | axes lined up                           | slides; <kbd>Shift</kbd>-drag turns |
-| Planar      | a flat face on each                                      | faces flush, the clicked spots together | slides; <kbd>Shift</kbd>-drag turns |
-| Ball        | a point on each (a round face gives a point on its axis) | the two points together                 | turns any way about the point                     |
+| Joint       | Pick                                                     | After placing                           | Drag (Move)                      |
+|-------------|----------------------------------------------------------|-----------------------------------------|----------------------------------|
+| Fixed       | any point on each part                                   | locked where it is                      | can't move                       |
+| Mate        | a flat face on each                                      | faces flush, the clicked spots together | slides over the face, no turning |
+| Revolute    | a round face (its axis) or a flat face (its normal)      | axes lined up                           | turns about the axis             |
+| Slider      | as Revolute                                              | axes lined up                           | slides along the axis            |
+| Cylindrical | as Revolute                                              | axes lined up                           | slides; Shift-drag turns         |
+| Planar      | a flat face on each                                      | faces flush, the clicked spots together | slides; Shift-drag turns         |
+| Ball        | a point on each (a round face gives a point on its axis) | the two points together                 | turns any way about the point    |
 
-- **Move** (right-click the part, or the button in its panel): hold the left button and drag. A part held by a joint moves only within that joint; parts joined to it move along. A part with no joint moves parallel to the screen. **Done** (<kbd>Enter</kbd> or a middle click) keeps it, <kbd>Esc</kbd> cancels; one Undo step per move.
+- **Move** (right-click the part, or the button in its panel): hold the left button and drag. A part held by a joint moves only within that joint; parts joined to it move along. A part with no joint moves parallel to the screen. **Done** (Enter or a middle click) keeps it, Esc cancels; one Undo step per move.
 - Click a joint in the **Joints** list for its panel: the values (angle, slide, X / Y) to type, and **limits** — min / max angle, min / max slide (empty = free). Dragging stops at a limit, and a typed value beyond a limit is held at it.
 - A part can be placed by **one joint** only, and joints can't chain back round to the part itself. Deleting a joint leaves the part where it is, free again; removing a part removes its joints.
 - Parts may overlap — there is no collision check while moving (the **Tolerance study** reports interference).
@@ -580,7 +671,9 @@ Checks whether the parts still fit when every size is at the end of its toleranc
 3.  **Run study**. KalpaXi rebuilds the parts many times — nominal, each size moved to a limit, then the tightest and loosest fit of every pair of nearby parts — and measures them in 3D with the joints and constraints kept.
 4.  The right panel shows, for each pair of parts: **Nominal**, **Tightest fit** and **Loosest fit** (gap, contact or **interference** with its depth and X/Y/Z size), the **statistical (RSS)** mean, σ and chance of a clash, and which sizes **drive** the gap (in %). **Export CSV**, **Run again** after changes, **Clear**.
 
-> **Tip:** Worst case (tightest / loosest) assumes every size is at its limit at the same time; the RSS result is the realistic spread when sizes vary independently. Tighten the sizes listed under **Driven by** first.
+> 💡 Worst case (tightest / loosest) assumes every size is at its limit at the same time; the RSS result is the realistic spread when sizes vary independently. Tighten the sizes listed under **Driven by** first.
+
+<a id="section"></a>
 
 ## Section view
 
@@ -592,7 +685,7 @@ Click **Section** (top right, left of Mesh) to open the **Section view** panel a
 2.  **Left-click** a face of the model (flat or curved) or a reference plane (XY, XZ, YZ or your own).
 3.  **Right-click** → **Set section plane**.
 4.  **Hold the left button and drag**: the section plane moves through the model and the part in front of it disappears. Let go to set it there — or type the **Depth** in the bar. **Flip** cuts away the other side.
-5.  **Done** (<kbd>Enter</kbd> or a middle click) keeps it; **Cancel** (<kbd>Esc</kbd>).
+5.  **Done** (Enter or a middle click) keeps it; **Cancel** (Esc).
 
 ### In the panel
 
@@ -603,13 +696,15 @@ Click **Section** (top right, left of Mesh) to open the **Section view** panel a
 - A section plane runs through the whole model, so it cuts every solid it crosses. Several sections together cut away all their parts at once.
 - Sections are saved with the project. Each assembly deck has its own sections.
 
+<a id="massprops"></a>
+
 ## Mass properties
 
-Right-click any face of a solid → **Properties**. A window opens over the 3D view (drag it by its title bar, close with ✕ or <kbd>Esc</kbd>) showing, for the solid that face belongs to:
+Right-click any face of a solid → **Properties**. A window opens over the 3D view (drag it by its title bar, close with ✕ or Esc) showing, for the solid that face belongs to:
 
 | Item                                          | Notes                                                                                                                                                                                                                         |
 |-----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Manufacturing method, Manufacturing tolerance | How the solid is made (machining, sheet metal, molding, casting …) and its general tolerance class. Used for the general tolerances on its [drawing](#drawing) and in the assembly [tolerance study](#assembly-decks-joints-constraints).              |
+| Manufacturing method, Manufacturing tolerance | How the solid is made (machining, sheet metal, molding, casting …) and its general tolerance class. Used for the general tolerances on its [drawing](#drawing) and in the assembly [tolerance study](#assembly).              |
 | Material                                      | Pick from the list (Aluminum, Stainless Steel, Copper, Brass, PC, ABS, Silicone rubber, PP, Nylon, Acrylic). Its density is used for every mass value. Each solid remembers its own material, and it is saved in the project. |
 | Volume, Surface area                          | mm³, mm²                                                                                                                                                                                                                      |
 | Mass                                          | g (and kg) — needs a material.                                                                                                                                                                                                |
@@ -621,13 +716,15 @@ Right-click any face of a solid → **Properties**. A window opens over the 3D v
 
 The window updates automatically when the model changes. The ⧉ button copies everything as text.
 
+<a id="drawing"></a>
+
 ## Drawing
 
 A **drawing** is a 2D manufacturing sheet (ISO 7200 title block) of **one component** or **one assembly deck**, with projected views, sections, details, dimensions with tolerances, notes, weld symbols and a bill of material. A project can have up to 8 drawings. Views are made from the exact solid (OpenCascade hidden-line projection) and follow every change to the model.
 
-![A drawing: the tree on the left, the drawing bar with its ▾ drop-downs, and a bill of material on the sheet](images/17-drawing.webp)
+[![A drawing: the tree on the left, the drawing bar with its ▾ drop-downs, and a bill of material on the sheet](public/help-img/17-drawing.webp)](public/help-img/17-drawing.webp "Open full size")
 
-*A drawing: the tree on the left, the drawing bar with its ▾ drop-downs, and a bill of material on the sheet*
+A drawing: the tree on the left, the drawing bar with its ▾ drop-downs, and a bill of material on the sheet · click to enlarge
 
 ### The left side
 
@@ -646,7 +743,7 @@ A **drawing** is a 2D manufacturing sheet (ISO 7200 title block) of **one compon
 | Finish the dimensions | **Reference** “(25)”, no tolerance · **Inspection** (oval frame) · **Line up** ▾: line up or space evenly the selected dimensions.                                                                                                                                                |
 | Style · export        | **Style** ISO 129-1 or ASME Y14.5 · **Arrows** · **Decimals** · **Text** height · **Export SVG** / **Export PDF**.                                                                                                                                                                |
 
-> **Tip:** A **▾** button holds several tools of one kind; the button shows the last one used. Click it to use that tool again, click ▾ to pick another.
+> 💡 A **▾** button holds several tools of one kind; the button shows the last one used. Click it to use that tool again, click ▾ to pick another.
 
 ### How to make a drawing — step by step
 
@@ -658,7 +755,7 @@ A **drawing** is a 2D manufacturing sheet (ISO 7200 title block) of **one compon
 6.  Add **Note**, **Leader**, **Weld** symbols and, for an assembly, the **BOM**.
 7.  **Export PDF** (prints at real size — choose “Save as PDF”) or **Export SVG** (real size in mm, for other CAD / documents).
 
-> **Tip:** On the sheet: **left-drag** a view, dimension, note or the parts list to move it; **wheel** zooms; **right-drag** or **middle-drag** pans; right-click empty sheet → **Fit sheet**. <kbd>Del</kbd> deletes the selected item, <kbd>Esc</kbd> ends a tool. The Model list on the left lists views, dimensions, notes and the parts list — click to select, bin to delete.
+> 💡 On the sheet: **left-drag** a view, dimension, note or the parts list to move it; **wheel** zooms; **right-drag** or **middle-drag** pans; right-click empty sheet → **Fit sheet**. Del deletes the selected item, Esc ends a tool. The Model list on the left lists views, dimensions, notes and the parts list — click to select, bin to delete.
 
 ### Views, sections and details
 
@@ -680,7 +777,7 @@ A **drawing** is a 2D manufacturing sheet (ISO 7200 title block) of **one compon
 - **Style** (in the bar): **ISO 129-1** (text along and above the line) or **ASME Y14.5** (text horizontal in a gap); arrowheads closed filled / open / oblique tick / dot; decimals; text height 2.5 – 7 mm.
 - **Move:** drag the text to move it; drag the line or arrows to move the dimension line. Right-click → **Arrows inside (pointing out)** / **Arrows outside (pointing in)** / automatic, **Text back in place**.
 - **Text / tolerance…** (right-click, or the panel): **Text** — `<>` stands for the measured value, so `4× <> THRU` gives “4× Ø6 THRU”. **Tolerance**: **General (from the solid)** — from the solid's Manufacturing method / tolerance (e.g. ISO 2768-m ±0.1; the **Feature** choice picks the right table, e.g. across a bend, broken edge); **Own tolerance** — e.g. `±0.05`, `H7`, `+0.02/0`; or **None**.
-- **Model value**: which size in the model the dimension stands for — its own tolerance is then used for that size in the assembly [tolerance study](#assembly-decks-joints-constraints).
+- **Model value**: which size in the model the dimension stands for — its own tolerance is then used for that size in the assembly [tolerance study](#assembly).
 
 ### Notes, leaders, weld symbols
 
@@ -698,11 +795,13 @@ A **drawing** is a 2D manufacturing sheet (ISO 7200 title block) of **one compon
 
 Columns: S.No, Part name, Material, Qty, Assembly seq. Click the list to change its type, **Export CSV**, move it back **Above title block** or delete it.
 
-> **Note:** The drawing shows the model as it is now — when the part changes, the views update. Check the dimensions and notes again after a change before you send the sheet out. Empty title-block fields use the values from the model (shown grey): material, manufacturing method and tolerance come from the solid's Properties.
+> ⚠️ The drawing shows the model as it is now — when the part changes, the views update. Check the dimensions and notes again after a change before you send the sheet out. Empty title-block fields use the values from the model (shown grey): material, manufacturing method and tolerance come from the solid's Properties.
 
 # Analysis
 
 *Stress and heat, results, fatigue and the molding check.*
+
+<a id="fea"></a>
 
 ## Mesh & FEM — stress and thermal analysis
 
@@ -721,9 +820,9 @@ A **study** holds everything one analysis needs: the solids and their materials,
 
 ### Start a study, materials and the mesh
 
-![Mesh&FEM: the Study, Solids & materials and Mesh sections, the materials table and the right-click menu](images/18-fea-1-study-mesh.webp)
+[![Mesh&FEM: the Study, Solids & materials and Mesh sections, the materials table and the right-click menu](public/help-img/18-fea-1-study-mesh.webp)](public/help-img/18-fea-1-study-mesh.webp "Open full size")
 
-*Mesh&FEM: the Study, Solids & materials and Mesh sections, the materials table and the right-click menu*
+Mesh&FEM: the Study, Solids & materials and Mesh sections, the materials table and the right-click menu · click to enlarge
 
 1.  Click **Mesh&FEM** (top right). The **Analysis** panel opens on the right with a **Setup** and a **Results** tab; its first line shows whether the solver bridge is connected.
 2.  **Study**: its **Name** (a new name = a new study with its own folder) and the **Analysis**: Stress (static), Thermal (steady state) or Thermal + stress (coupled).
@@ -733,15 +832,15 @@ A **study** holds everything one analysis needs: the solids and their materials,
 
 ### The right-click menu with Mesh&FEM open
 
-- **Analysis**: Normal view, **Fixed support**, **Force…**, **Pressure…** on the face you clicked. <kbd>Shift</kbd>-click several faces (or lines) first to put one support or load on all of them — a force is then shared between the faces by their area.
+- **Analysis**: Normal view, **Fixed support**, **Force…**, **Pressure…** on the face you clicked. Shift-click several faces (or lines) first to put one support or load on all of them — a force is then shared between the faces by their area.
 - **Thermal**: on the face — surface temperature, convection, heat flux, radiation; per solid — **Heat generation…** (W) and **Solid temperature…** (°C).
 - **Mesh**: generate mesh (before meshing), show / hide elements and nodes, select the nodes of a face, a line or a whole solid, **Element → node** (below).
 
 ### Supports, loads and temperatures
 
-![Supports and loads, the initial temperature, and the per-solid tables for solid temperature and heat generation](images/18-fea-2-supports-loads-thermal.webp)
+[![Supports and loads, the initial temperature, and the per-solid tables for solid temperature and heat generation](public/help-img/18-fea-2-supports-loads-thermal.webp)](public/help-img/18-fea-2-supports-loads-thermal.webp "Open full size")
 
-*Supports and loads, the initial temperature, and the per-solid tables for solid temperature and heat generation*
+Supports and loads, the initial temperature, and the per-solid tables for solid temperature and heat generation · click to enlarge
 
 1.  **Supports:** right-click a face → **Fixed support**. In the list each support shows the directions it holds — untick X, Y or Z to hold only some (a roller / sliding support); the bin deletes it.
 2.  **Loads:** right-click a face → **Force…** (total newtons, along the face normal or ±X/±Y/±Z, spread evenly over the face) or **Pressure…** (MPa; positive pushes into the face). Tick **Gravity** and pick its direction to add the parts' own weight. Click a load in the list to change it, or the bin to remove it. Supports show in green, loads as orange arrows.
@@ -762,58 +861,7 @@ Choose the kind of analysis under **Study → Analysis**:
 
 Adding a thermal condition to a stress study (or a support / load to a thermal study) turns it into **Thermal + stress** automatically.
 
-<table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Where</th>
-<th>Item</th>
-<th>Meaning / units</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td rowspan="2">Supports → Thermal</td>
-<td>Initial / reference T</td>
-<td>°C — the starting temperature and the temperature at which the part is stress-free.</td>
-</tr>
-<tr class="even">
-<td>Solid temperature (Table…)</td>
-<td>°C per solid — the whole solid at one temperature (stress analysis only).</td>
-</tr>
-<tr class="odd">
-<td rowspan="2">Loads → Thermal</td>
-<td>Heat generation (Table…)</td>
-<td>W per solid — heat generated inside each solid (e.g. electrical losses), spread over its volume.</td>
-</tr>
-<tr class="even">
-<td>Atmospheric T</td>
-<td>°C — the surroundings; used by convection and radiation unless they give their own T∞.</td>
-</tr>
-<tr class="odd">
-<td rowspan="4">Right-click a face → <strong>Thermal</strong><br />
-(or DOF on nodes)</td>
-<td>Surface temperature…</td>
-<td>°C — the face is held at this temperature.</td>
-</tr>
-<tr class="even">
-<td>Convection…</td>
-<td>h in W/m²K and T∞ °C: q = h·(T − T∞). Still air ≈ 5–25, forced air 25–250, water 500–10 000.</td>
-</tr>
-<tr class="odd">
-<td>Heat flux…</td>
-<td>W/m², positive = into the part.</td>
-</tr>
-<tr class="even">
-<td>Radiation…</td>
-<td>Emissivity ε (0–1) and T∞ °C: q = ε·σ·(T⁴ − T∞⁴).</td>
-</tr>
-</tbody>
-</table>
+[TABLE]
 
 Material thermal properties (conductivity k, expansion α, specific heat cp) come from the material list and are shown under the material.
 
@@ -821,22 +869,22 @@ Material thermal properties (conductivity k, expansion α, specific heat cp) com
 
 ### Node groups and loads on nodes
 
-![Picking nodes, DOF on nodes, the Create node group window, and writing the input file and running](images/18-fea-3-node-groups-run.webp)
+[![Picking nodes, DOF on nodes, the Create node group window, and writing the input file and running](public/help-img/18-fea-3-node-groups-run.webp)](public/help-img/18-fea-3-node-groups-run.webp "Open full size")
 
-*Picking nodes, DOF on nodes, the Create node group window, and writing the input file and running*
+Picking nodes, DOF on nodes, the Create node group window, and writing the input file and running · click to enlarge
 
 For loads and supports that don't cover a whole face — a patch of a face, a line, part of an assembly — work on the **nodes** of the mesh. With the part meshed, **right-click** the model:
 
-| Menu item                             | What it does                                                                                                                                                                                                                                                                                                                 |
-|---------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Generate mesh / Re-mesh (out of date) | Meshes the solid (also in the panel).                                                                                                                                                                                                                                                                                        |
-| Show / Hide elements                  | Shows the mesh (elements and their edges) or the plain model.                                                                                                                                                                                                                                                                |
-| Show / Hide nodes                     | Draws every node on the surface as a small dot.                                                                                                                                                                                                                                                                              |
-| Select nodes on this face             | Adds all nodes of the face you right-clicked to the selection (yellow dots, visible through the part).                                                                                                                                                                                                                       |
-| Select nodes on this line             | Right-click on (or very near) an edge of the model: adds all nodes along that line.                                                                                                                                                                                                                                          |
-| **Reselect nodes (window)**           | Keeps only **part** of the selection: drag a window (rectangle) on the screen with the left button around the nodes to keep — the nodes outside it are dropped, through the whole depth of the part. Turn the view first so the nodes you want are inside the window. <kbd>Esc</kbd> or a right-click cancels. |
-| Create node group… (n nodes)          | Asks for a **group name** and saves the selected nodes as a group (purple). It is written into the input file as a named node set (`*NSET`).                                                                                                                                                                                 |
-| Clear node selection                  | Empties the selection.                                                                                                                                                                                                                                                                                                       |
+| Menu item                             | What it does                                                                                                                                                                                                                                                                                        |
+|---------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Generate mesh / Re-mesh (out of date) | Meshes the solid (also in the panel).                                                                                                                                                                                                                                                               |
+| Show / Hide elements                  | Shows the mesh (elements and their edges) or the plain model.                                                                                                                                                                                                                                       |
+| Show / Hide nodes                     | Draws every node on the surface as a small dot.                                                                                                                                                                                                                                                     |
+| Select nodes on this face             | Adds all nodes of the face you right-clicked to the selection (yellow dots, visible through the part).                                                                                                                                                                                              |
+| Select nodes on this line             | Right-click on (or very near) an edge of the model: adds all nodes along that line.                                                                                                                                                                                                                 |
+| **Reselect nodes (window)**           | Keeps only **part** of the selection: drag a window (rectangle) on the screen with the left button around the nodes to keep — the nodes outside it are dropped, through the whole depth of the part. Turn the view first so the nodes you want are inside the window. Esc or a right-click cancels. |
+| Create node group… (n nodes)          | Asks for a **group name** and saves the selected nodes as a group (purple). It is written into the input file as a named node set (`*NSET`).                                                                                                                                                        |
+| Clear node selection                  | Empties the selection.                                                                                                                                                                                                                                                                              |
 
 When nodes are selected the menu also shows **DOF on nodes**:
 
@@ -848,7 +896,7 @@ Each opens the **node group** window: the group name, the displacements (tick a 
 
 The panel's **Node groups** list shows each group with its node count and its values (e.g. `Ux=0.02 mm`, `F=(0, 0, −100) N`, `q=2000 W/m²`); the pencil opens the window to change them, clicking a name selects its nodes again, the bin deletes it. Groups remember the faces / lines and the window they were picked with, so they are found again after a re-mesh.
 
-> **Tip:** **Example — a load on part of a face:** right-click the face → **Select nodes on this face**; right-click → **Reselect nodes (window)** and drag a window round the patch where the load acts; right-click → **Force…**, type the force, name the group, **OK**.
+> 💡 **Example — a load on part of a face:** right-click the face → **Select nodes on this face**; right-click → **Reselect nodes (window)** and drag a window round the patch where the load acts; right-click → **Force…**, type the force, name the group, **OK**.
 
 ### Element groups
 
@@ -864,17 +912,19 @@ With nodes selected, right-click → **Element → node** selects the elements a
 
 Each study has its own folder (shown under **Files**, and editable): `<projects folder>/<project>/<study>/` containing `model.step` (the solid), `mesh.msh` (Gmsh mesh), `job.inp` (the CalculiX input file), and the results `job.frd`, `job.dat`, `job.sta`, `job.cvg`, `solver.log`. The project itself (`<project>.kxi`) is saved in the project folder next to it. **Write input file** only writes `job.inp` — handy if you want to run CalculiX yourself or check it with CalculiX GraphiX (cgx).
 
-> **Note:** Units are mm, N and MPa throughout. The analysis is **linear static**: small deflections, stress proportional to load, no contact between separate solids. Results right at sharp inside corners and at point-like supports grow when the mesh is refined (a stress singularity) — judge the stress a little away from them, or add a fillet.
+> ⚠️ Units are mm, N and MPa throughout. The analysis is **linear static**: small deflections, stress proportional to load, no contact between separate solids. Results right at sharp inside corners and at point-like supports grow when the mesh is refined (a stress singularity) — judge the stress a little away from them, or add a fillet.
+
+<a id="results"></a>
 
 ## Results
 
-**Results** (top right) opens the results panel for any study of this project — stress, thermal, coupled or [fatigue](#fatigue-pylife). The studies are read back from the project folder by the solver bridge, so results are there again after you reopen the project. After **Run analysis** the results open by themselves.
+**Results** (top right) opens the results panel for any study of this project — stress, thermal, coupled or [fatigue](#fatigue). The studies are read back from the project folder by the solver bridge, so results are there again after you reopen the project. After **Run analysis** the results open by themselves.
 
 ### Looking at a result
 
-![A stress result: the legend, the right-click Plot and View menu, and the result settings on the right](images/18-fea-4-results.webp)
+[![A stress result: the legend, the right-click Plot and View menu, and the result settings on the right](public/help-img/18-fea-4-results.webp)](public/help-img/18-fea-4-results.webp "Open full size")
 
-*A stress result: the legend, the right-click Plot and View menu, and the result settings on the right*
+A stress result: the legend, the right-click Plot and View menu, and the result settings on the right · click to enlarge
 
 1.  **Plot**: displacement (total, X, Y, Z), von Mises stress, maximum / minimum principal stress, each stress component, equivalent strain, the **safety factor** (yield strength ÷ von Mises), temperature and heat flux (thermal), damage and life (fatigue). **Right-click the model** for the same list (**Plot**) and for **View**: mesh lines on / off, Section view, Back to setup, Close analysis.
 2.  **Deformation**: Auto (exaggerated so you can see it — the factor is shown), Undeformed, True scale, ×10 / ×100 / ×1000. **Mesh lines** and **Undeformed outline** switch the thin lines on and off.
@@ -884,9 +934,9 @@ Each study has its own folder (shown under **Files**, and editable): `<projects 
 
 ### The Results column — studies, combinations, export
 
-![The Results column: loading a study, combining studies with factors, plot settings, max / min / probe, summary and export](images/19-fea-results.webp)
+[![The Results column: loading a study, combining studies with factors, plot settings, max / min / probe, summary and export](public/help-img/19-fea-results.webp)](public/help-img/19-fea-results.webp "Open full size")
 
-*The Results column: loading a study, combining studies with factors, plot settings, max / min / probe, summary and export*
+The Results column: loading a study, combining studies with factors, plot settings, max / min / probe, summary and export · click to enlarge
 
 | Item                                             | What it does                                                                                                                                                                                                                                                                              |
 |--------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -900,11 +950,13 @@ Each study has its own folder (shown under **Files**, and editable): `<projects 
 - Each study keeps its own folder, so you can compare load cases by switching the Study list. Fatigue uses these stress studies as its load cases.
 - Results stay on show while you place a section; close them with ✕ in the panel title.
 
+<a id="converge"></a>
+
 ### Converge stress — refine until the stress settles
 
-![Converge stress: the settings in the Setup tab, and the convergence table of the runs in the Results tab](images/18-fea-5-converge-stress.webp)
+[![Converge stress: the settings in the Setup tab, and the convergence table of the runs in the Results tab](public/help-img/18-fea-5-converge-stress.webp)](public/help-img/18-fea-5-converge-stress.webp "Open full size")
 
-*Converge stress: the settings in the Setup tab, and the convergence table of the runs in the Results tab*
+Converge stress: the settings in the Setup tab, and the convergence table of the runs in the Results tab · click to enlarge
 
 A peak stress depends on the mesh: finer elements at a notch give a higher, truer value until it stops changing. **Converge stress** (Setup tab, below Files) does this for you, for stress studies with 10-node elements:
 
@@ -914,9 +966,34 @@ A peak stress depends on the mesh: finer elements at a notch give a higher, true
 
 The runs are kept as **Study 1-1**, **Study 1-2** … (each with `stress_peaks.csv` and `convergence.csv`); the last one holds the accurate stress. **singular?** means the stress still rises by about the same step each run — a sharp corner or a point support, not a real stress.
 
+<a id="vibration"></a>
+
+## Vibration
+
+**Vibration** (top right) sets up the dynamic analyses of a study's model: **Modal analysis** (natural frequencies and mode shapes), **Force excitation** (harmonic forces on the stored modes), **Base excitation** (sine sweep on a shaker table) and **Random vibration** (an acceleration PSD on a shaker table). Each one is a study of its own, with its own folder.
+
+### Modal analysis
+
+1.  **Vibration** → **Modal analysis**. It copies the model, supports and mesh of the current study; loads are not used.
+2.  **Frequency range** — every mode between the two frequencies is found. Default **10 – 1000 Hz**.
+3.  **Max. modes** — the most modes CalculiX looks for in the range. Default **50**. If more modes lie in the range, CalculiX finds none: raise it, or narrow the range.
+4.  Run. Results: the mode shapes and frequencies, and `modal_participation.csv` (participation factors and effective masses) in the study folder.
+
+Studies made with an older version by *number of modes* now run with 10 – 1000 Hz and at most 50 modes.
+
+### Base excitation and random vibration
+
+Both use the large-mass method: the bench support becomes a shaker table (a large mass, free in the excitation direction). Their modal analysis is made for you (**Modal analysis…** in their panel): it starts at **0 Hz**, because mode 1 is the table's rigid-body mode (≈ 0 Hz), and goes up to 1000 Hz — or to 1.5 × the excitation's last frequency when that is higher. Check after the run that the structure's modes hold 80 – 90 % of its mass in the excitation direction; if modes above the last computed one are missing, raise the modal analysis's upper frequency.
+
+- **Input…** — base excitation: the sweep range, acceleration (g), points and damping ζ. Random vibration: the PSD breakpoints (Hz, g²/Hz), points, bias and damping ζ.
+- **Random vibration results are 1σ (rms)**: **Von Mises rms (1σ)**, displacement rms (total, X, Y, Z), relative displacement rms and g rms on the model; the response PSDs on the chart.
+- **Save 1σ stress** saves the rms stress state (von Mises exactly its rms) and the displacement rms as a static-like result in a folder *“\<study\> - 1 sigma”*. [Fatigue](#fatigue) lists it like a stress study — use it with load factor `±1`.
+
+<a id="fatigue"></a>
+
 ## Fatigue (pyLife)
 
-**Fatigue** turns the stresses of one or more **stress studies** into fatigue **damage** and **life** with <a href="https://github.com/boschresearch/pylife" rel="noopener" target="_blank">pyLife</a> (Bosch Research, open source, Apache-2.0): Wöhler (S-N) curve, mean-stress correction, rainflow counting and the Palmgren–Miner rule, at every node.
+**Fatigue** turns the stresses of one or more **stress studies** into fatigue **damage** and **life** with [pyLife](https://github.com/boschresearch/pylife) (Bosch Research, open source, Apache-2.0): Wöhler (S-N) curve, mean-stress correction, rainflow counting and the Palmgren–Miner rule, at every node.
 
 ### One-time setup (Python and pyLife)
 
@@ -929,11 +1006,11 @@ The runs are kept as **Study 1-1**, **Study 1-2** … (each with `stress_peaks.c
 
 ### Setting up a fatigue study
 
-![The Fatigue column, the duty-cycle table, the mean-stress models and the S-N curve with its plot](images/20-fatigue-1-duty-cycle-sn.webp)
+[![The Fatigue column, the duty-cycle table, the mean-stress models and the S-N curve with its plot](public/help-img/20-fatigue-1-duty-cycle-sn.webp)](public/help-img/20-fatigue-1-duty-cycle-sn.webp "Open full size")
 
-*The Fatigue column, the duty-cycle table, the mean-stress models and the S-N curve with its plot*
+The Fatigue column, the duty-cycle table, the mean-stress models and the S-N curve with its plot · click to enlarge
 
-1.  Run the **stress studies** for your load cases first ([Mesh&FEM](#mesh--fem--stress-and-thermal-analysis) → Run analysis), e.g. “Bending” and “Torsion”. Use 2nd-order tets and refine at notches ([Converge stress](#converge-stress--refine-until-the-stress-settles) helps).
+1.  Run the **stress studies** for your load cases first ([Mesh&FEM](#fea) → Run analysis), e.g. “Bending” and “Torsion”. Use 2nd-order tets and refine at notches ([Converge stress](#converge) helps).
 2.  **Fatigue** (top right). The first line shows the pyLife and Python the bridge will use (⟳ checks again). **Duty cycle** lists the rows in short.
 3.  **Edit duty cycle…** opens the table. **+ Add row** per load, then for each row:
     - **Study** — which stress study (its loads) the row uses.
@@ -950,9 +1027,9 @@ The runs are kept as **Study 1-1**, **Study 1-2** … (each with `stress_peaks.c
 
 ### Fatigue results
 
-![A fatigue result: log damage, the critical node, damage and life, and each duty-cycle row's share](images/20-fatigue-2-results.webp)
+[![A fatigue result: log damage, the critical node, damage and life, and each duty-cycle row's share](public/help-img/20-fatigue-2-results.webp)](public/help-img/20-fatigue-2-results.webp "Open full size")
 
-*A fatigue result: log damage, the critical node, damage and life, and each duty-cycle row's share*
+A fatigue result: log damage, the critical node, damage and life, and each duty-cycle row's share · click to enlarge
 
 - **Plot**: damage D, log₁₀ damage, **life** (log₁₀ duty cycles), and each row's damage and equivalent amplitude σa,eq — with legend, probe, tags and section view like any result. Tags → **Critical node** marks the node with the highest damage.
 - **Max damage** (≥ 1 = fails within the duty cycles given; green below 0.3), **min life** in duty cycles (and hours when every row is in Hz × hours), and the repeats.
@@ -960,7 +1037,9 @@ The runs are kept as **Study 1-1**, **Study 1-2** … (each with `stress_peaks.c
 - The fatigue result appears in the Study list like the other studies. **Duty cycle…** goes back to the set-up to change it and run again.
 - Files in `<project>/Fatigue/`: `pylife_input_*.csv` (stresses from each `job.frd`), `fatigue.frd` (opens in CalculiX GraphiX too), `fatigue_nodes.csv`, `fatigue_summary.json`, `fatigue.log`.
 
-> **Note:** The default S-N data are rough FKM estimates for polished, unnotched material. Fatigue life is very sensitive to surface, notches, residual stress and the stress amplitude (a 10 % higher stress can halve the life) — use tested data and safety factors for real designs.
+> ⚠️ The default S-N data are rough FKM estimates for polished, unnotched material. Fatigue life is very sensitive to surface, notches, residual stress and the stress amplitude (a 10 % higher stress can halve the life) — use tested data and safety factors for real designs.
+
+<a id="mold"></a>
 
 ## Molding check (injection molding)
 
@@ -1109,32 +1188,34 @@ Flow ratios L/t used: ABS 200, PC/ABS 130, PC 100, PP 250, HDPE / LDPE 230, PS 2
 
 Not checked: weld lines behind blind cores and openings in curved walls, snap fits, living hinges, threads and text (SF, LH, TH, TX), tolerances (TL-1, TL-2).
 
-> **Note:** The limits are typical published values. Your resin supplier's data sheet and your molder's experience come first — a check that passes here is not a guarantee, and a warning is a prompt to look, not a verdict. Parts made in KalpaXi have no draft until you add it, so expect DR-1 on vertical walls.
+> ⚠️ The limits are typical published values. Your resin supplier's data sheet and your molder's experience come first — a check that passes here is not a guarantee, and a warning is a prompt to look, not a verdict. Parts made in KalpaXi have no draft until you add it, so expect DR-1 on vertical walls.
 
 ### Sources
 
-- <a href="https://protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines" rel="noopener" target="_blank">Protolabs — Injection molding design guidelines</a> (draft, size limits)
-- <a href="https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/" rel="noopener" target="_blank">Protolabs — Improving part design with uniform wall thickness</a>
-- <a href="https://www.protolabs.com/resources/design-tips/cutting-corners-on-injection-molded-parts/" rel="noopener" target="_blank">Protolabs — Cutting corners on injection-molded parts</a>
-- <a href="https://www.protolabs.com/resources/design-tips/6-ways-to-achieve-undercut-success-in-molded-parts/" rel="noopener" target="_blank">Protolabs — 6 ways to achieve undercut success</a>
-- <a href="https://www.protolabs.com/resources/guides-and-trend-reports/designing-for-moldability-complex-features/" rel="noopener" target="_blank">Protolabs — Designing for moldability: complex features</a>
-- <a href="https://www.fictiv.com/articles/draft-angle-injection-molding" rel="noopener" target="_blank">Fictiv — Draft angle in injection molding</a>
-- <a href="https://moldminds.com/blog/wall-thickness-injection-molding-guide/" rel="noopener" target="_blank">MoldMinds — Wall thickness guide by material</a>
-- <a href="https://rjcmold.com/guides/wall-thickness-design/" rel="noopener" target="_blank">RJC Mold — Wall thickness design</a>, <a href="https://rjcmold.com/guides/injection-molding-defects-and-solutions/" rel="noopener" target="_blank">Defects and solutions</a>, <a href="https://rjcmold.com/wp-content/uploads/Shrinkage-Rates-for-Common-Plastics.pdf" rel="noopener" target="_blank">Shrinkage rates</a>
-- <a href="https://solutions.covestro.com/-/media/covestro/solution-center/brands/downloads/imported/1557214249.pdf" rel="noopener" target="_blank">Covestro — Engineering Polymers: Part and Mold Design guide</a>
-- <a href="https://www.xometry.com/resources/injection-molding/plastic-ribs-for-injection-molding-design/" rel="noopener" target="_blank">Xometry — Plastic ribs for injection molding design</a>
-- <a href="https://help.autodesk.com/cloudhelp/2015/ENU/MoldflowAdvisor/files/GUID-CDD8CC94-4025-4D1B-AE09-E742BA0D633C.htm" rel="noopener" target="_blank">Autodesk Moldflow — Design rules of polymer injection locations</a>
-- <a href="https://solutions.covestro.com/-/media/covestro/solution-center/whitepapers/understanding-and-optimizing-weld-lines-in-thermoplastic-molding.pdf" rel="noopener" target="_blank">Covestro — Understanding and optimizing weld lines</a>
-- <a href="https://www.dayamachinery.com/flow-length-ratio-of-common-plastic/" rel="noopener" target="_blank">Daya Machinery — Flow length ratio of common plastics</a>
-- <a href="https://www.protolabs.com/resources/design-tips/using-ejector-pins-properly-on-molded-parts/" rel="noopener" target="_blank">Protolabs — Using ejector pins properly</a>, <a href="https://www.fictiv.com/articles/injection-molding-ejection-systems-design-guide" rel="noopener" target="_blank">Fictiv — Ejection systems design guide</a>
-- <a href="https://hlhrapid.com/knowledge/bosses-design-guide-injection-moulding/" rel="noopener" target="_blank">HLH — Bosses design guide</a>
-- <a href="https://www.plasticstoday.com/plastics-processing/by-design-part-design-304-depth-of-holes" rel="noopener" target="_blank">PlasticsToday — Depth of holes (Beall)</a>, <a href="https://www.wevolver.com/article/everything-you-need-to-know-about-injection-molded-holes" rel="noopener" target="_blank">Wevolver — Injection-molded holes</a>, <a href="https://www.envalior.com/en-us/services/design-guide/design-guidelines/holes.html" rel="noopener" target="_blank">Envalior — Holes</a>
+- [Protolabs — Injection molding design guidelines](https://protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines) (draft, size limits)
+- [Protolabs — Improving part design with uniform wall thickness](https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/)
+- [Protolabs — Cutting corners on injection-molded parts](https://www.protolabs.com/resources/design-tips/cutting-corners-on-injection-molded-parts/)
+- [Protolabs — 6 ways to achieve undercut success](https://www.protolabs.com/resources/design-tips/6-ways-to-achieve-undercut-success-in-molded-parts/)
+- [Protolabs — Designing for moldability: complex features](https://www.protolabs.com/resources/guides-and-trend-reports/designing-for-moldability-complex-features/)
+- [Fictiv — Draft angle in injection molding](https://www.fictiv.com/articles/draft-angle-injection-molding)
+- [MoldMinds — Wall thickness guide by material](https://moldminds.com/blog/wall-thickness-injection-molding-guide/)
+- [RJC Mold — Wall thickness design](https://rjcmold.com/guides/wall-thickness-design/), [Defects and solutions](https://rjcmold.com/guides/injection-molding-defects-and-solutions/), [Shrinkage rates](https://rjcmold.com/wp-content/uploads/Shrinkage-Rates-for-Common-Plastics.pdf)
+- [Covestro — Engineering Polymers: Part and Mold Design guide](https://solutions.covestro.com/-/media/covestro/solution-center/brands/downloads/imported/1557214249.pdf)
+- [Xometry — Plastic ribs for injection molding design](https://www.xometry.com/resources/injection-molding/plastic-ribs-for-injection-molding-design/)
+- [Autodesk Moldflow — Design rules of polymer injection locations](https://help.autodesk.com/cloudhelp/2015/ENU/MoldflowAdvisor/files/GUID-CDD8CC94-4025-4D1B-AE09-E742BA0D633C.htm)
+- [Covestro — Understanding and optimizing weld lines](https://solutions.covestro.com/-/media/covestro/solution-center/whitepapers/understanding-and-optimizing-weld-lines-in-thermoplastic-molding.pdf)
+- [Daya Machinery — Flow length ratio of common plastics](https://www.dayamachinery.com/flow-length-ratio-of-common-plastic/)
+- [Protolabs — Using ejector pins properly](https://www.protolabs.com/resources/design-tips/using-ejector-pins-properly-on-molded-parts/), [Fictiv — Ejection systems design guide](https://www.fictiv.com/articles/injection-molding-ejection-systems-design-guide)
+- [HLH — Bosses design guide](https://hlhrapid.com/knowledge/bosses-design-guide-injection-moulding/)
+- [PlasticsToday — Depth of holes (Beall)](https://www.plasticstoday.com/plastics-processing/by-design-part-design-304-depth-of-holes), [Wevolver — Injection-molded holes](https://www.wevolver.com/article/everything-you-need-to-know-about-injection-molded-holes), [Envalior — Holes](https://www.envalior.com/en-us/services/design-guide/design-guidelines/holes.html)
 
 The full rulebook (all rules including Releases 2–3, with the 26 references and noted gaps) is the "Injection Molding DFM Rulebook" document.
 
+<a id="cfd"></a>
+
 ## Flow and AI (frozen)
 
-> **Note:** The **Flow** and **AI** buttons are **frozen** (greyed out) in this release. Flow is described below for reference — it comes back once running SU2 and showing its results inside KalpaXi are finished. **AI** (after Mold) is a place-holder for an assistant that will come later.
+> ⚠️ The **Flow** and **AI** buttons are **frozen** (greyed out) in this release. Flow is described below for reference — it comes back once running SU2 and showing its results inside KalpaXi are finished. **AI** (after Mold) is a place-holder for an assistant that will come later.
 
 ### Flow (CFD) — SU2 input files
 
@@ -1163,11 +1244,13 @@ Pick a fluid (air or water at 20 / 60 °C, SAE 30 oil) or type your own **densit
 
 The mesh is written in **metres** and the case in SI units (Pa, m/s, kg/m³). Force coefficients use the part's frontal area (external) or the inlet area (internal) as reference area.
 
-> **Note:** This first CFD release writes the files; running SU2 from the panel and showing the results on the model come next. The fluid mesh is tetrahedra only — no prism layers at the walls yet — so pressure drop and pressure forces are good, but wall shear and drag of streamlined parts at high Reynolds numbers are approximate. Checked: laminar pipe flow gives the Hagen–Poiseuille pressure drop (plus the entrance loss) within 2 %.
+> ⚠️ This first CFD release writes the files; running SU2 from the panel and showing the results on the model come next. The fluid mesh is tetrahedra only — no prism layers at the walls yet — so pressure drop and pressure forces are good, but wall shear and drag of streamlined parts at high Reynolds numbers are approximate. Checked: laminar pipe flow gives the Hagen–Poiseuille pressure drop (plus the entrance loss) within 2 %.
 
 # Reference
 
 *Menus, files, keys, troubleshooting and credits.*
+
+<a id="rightclick"></a>
 
 ## Right-click menus
 
@@ -1176,7 +1259,7 @@ The mesh is written in **metres** and the case in SI units (Pa, m/s, kg/m³). Fo
 | An edge of the solid                      | Fillet, Chamfer                                                                                                                                                                                                                                                                                                                             |
 | A flat face                               | New sketch on this face, **Normal view**, Create a plane…, Extrude this face, Cut into this face, Move the solid, Boolean with another solid (with several solids), **Cut another solid with this face's plane…**, Properties, Face colour, **Solid colour** (that solid only). The title shows the solid, e.g. “Face · Solid 2 · Bracket”. |
 | A curved face                             | Create a plane…, **Normal view**, Face colour, Solid colour                                                                                                                                                                                                                                                                                 |
-| A datum plane (XY / XZ / YZ or your own)  | New sketch on that plane, **Normal view**, **Cut a solid with this plane…** ([Cut by surface](#boolean-cut-by-surface-with-a-plane-or-a-line)); Delete this plane (your own planes); **Show all solids** when some are hidden                                                                                                                                                  |
+| A datum plane (XY / XZ / YZ or your own)  | New sketch on that plane, **Normal view**, **Cut a solid with this plane…** ([Cut by surface](#cutsurface)); Delete this plane (your own planes); **Show all solids** when some are hidden                                                                                                                                                  |
 | A solid in the Solids list                | Rename…, Hide / Show, Make transparent, Lock / Unlock, Save as / Export…, Delete                                                                                                                                                                                                                                                            |
 | A part in an assembly deck                | Move, Normal view, Section view                                                                                                                                                                                                                                                                                                             |
 | A drawing view                            | Show / Hide hidden lines, Section — horizontal / vertical cut, Flip the looking direction (sections), Detail view, Delete view                                                                                                                                                                                                              |
@@ -1191,77 +1274,11 @@ The mesh is written in **metres** and the case in SI units (Pa, m/s, kg/m³). Fo
 
 Right-**dragging** pans (or turns the view while sketching or in a step) — the menu only opens on a click.
 
+<a id="files"></a>
+
 ## Saving, opening, exporting
 
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Button</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Save</strong> <kbd>Ctrl</kbd>+<kbd>S</kbd></td>
-<td>Saves the project as a <code>.kxi</code> file (the full editable history). After a <strong>Save as</strong> into a chosen folder, Save writes to that same file again; otherwise it downloads.</td>
-</tr>
-<tr class="even">
-<td><strong>Save as</strong> <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td>
-<td>Opens the <strong>Save as / Export</strong> window (below): file name, folder, file type <strong>.kxi</strong> or <strong>STEP</strong>, and whether to save the whole model or one solid.</td>
-</tr>
-<tr class="odd">
-<td><strong>Open</strong></td>
-<td>Loads a <code>.kxi</code> file. The file window's type list has <strong>KalpaXi project (*.kxi)</strong> and <strong>All files</strong>.</td>
-</tr>
-<tr class="even">
-<td><strong>Close</strong></td>
-<td>Closes the current project and leaves an empty, untitled model (asks first if there are unsaved changes).</td>
-</tr>
-<tr class="odd">
-<td><strong>Export</strong></td>
-<td><strong>STEP</strong> (exact solid for other CAD programs), <strong>STL</strong> (3D printing), <strong>DXF</strong> (the selected sketch, for laser/CNC), <strong>PNG</strong> (picture of the view).</td>
-</tr>
-<tr class="even">
-<td><strong>Import</strong></td>
-<td>A menu with the two file types:<br />
-• <strong>KalpaXi project (.kxi)</strong> — open it for editing (replaces the current project);<br />
-• <strong>KalpaXi project as a solid</strong> — rebuild that project and add its solid to the current model;<br />
-• <strong>STEP (.step / .stp)</strong> — add a STEP solid to the current model.</td>
-</tr>
-<tr class="odd">
-<td><strong>New</strong></td>
-<td>Starts an empty project. A window asks for the <strong>Project name</strong> and where to keep it — <strong>Choose folder…</strong>, as in Save as. With a folder, the project file is created there at once and <strong>Save</strong> keeps writing to it; without one, Save downloads the file.</td>
-</tr>
-<tr class="even">
-<td><strong>Section</strong></td>
-<td>Section view — see <a href="#section">Section view</a>.</td>
-</tr>
-<tr class="odd">
-<td><strong>Mesh&amp;FEM</strong></td>
-<td>Mesh, supports, loads, run CalculiX — see <a href="#fea">Mesh &amp; FEM</a>. The analysis tools are greyed out inside an assembly deck or a drawing.</td>
-</tr>
-<tr class="even">
-<td><strong>Results</strong></td>
-<td>Plot the results of any study — see <a href="#results">Results</a>.</td>
-</tr>
-<tr class="odd">
-<td><strong>Fatigue</strong></td>
-<td>Damage and life with pyLife — see <a href="#fatigue">Fatigue</a>.</td>
-</tr>
-<tr class="even">
-<td><strong>Mold</strong></td>
-<td>Molding check — see <a href="#mold">Molding check</a>.</td>
-</tr>
-<tr class="odd">
-<td><strong>Flow</strong> <strong>AI</strong></td>
-<td>Frozen for now (greyed out) — see <a href="#cfd">Flow and AI</a>.</td>
-</tr>
-</tbody>
-</table>
+[TABLE]
 
 ### The Save as / Export window
 
@@ -1278,62 +1295,66 @@ Open it from the **Save as** button, from right-click on a face → **Save as / 
 
 Every separate solid gets a number, shown as an orange tag on the model and in the **Solids** list under the feature tree. A solid keeps its number when you edit, rebuild, save and reopen; a new solid gets the next number (several new ones are numbered left to right). Click a solid in the list for its properties; the **\# Solids** button at the top right of the view hides or shows the tags.
 
-Each row of the **Solids** list has five buttons: **eye** — hide / unhide the solid; **two squares** — transparent / opaque; **padlock** — lock (see [Solids](#solids-colour-name-lock)); **arrow** — Save as / Export; **bin** — delete the solid. Right-click a solid in the list for the same commands and **Rename…**. A hidden solid can't be clicked in the view (its number tag turns grey); bring it back with its eye button or right-click empty space or a plane → **Show all solids**. Hiding and transparency only change the view — the solid is still part of the model, its mass and its exports — and they are saved in the project.
+Each row of the **Solids** list has five buttons: **eye** — hide / unhide the solid; **two squares** — transparent / opaque; **padlock** — lock (see [Solids](#solids)); **arrow** — Save as / Export; **bin** — delete the solid. Right-click a solid in the list for the same commands and **Rename…**. A hidden solid can't be clicked in the view (its number tag turns grey); bring it back with its eye button or right-click empty space or a plane → **Show all solids**. Hiding and transparency only change the view — the solid is still part of the model, its mass and its exports — and they are saved in the project.
 
 ### Deleting a solid
 
-Click the **bin** button of a solid in the **Solids** list (or right-click it there → **Delete**). A locked solid must be unlocked first. A warning window lists every feature that will be removed — the extrudes, revolves, imports, **cuts**, **fillets**, **chamfers** and moves that build that solid, and the **sketches** they use — and asks you to confirm with **Delete** (Cancel or <kbd>Esc</kbd> keeps everything).
+Click the **bin** button of a solid in the **Solids** list (or right-click it there → **Delete**). A locked solid must be unlocked first. A warning window lists every feature that will be removed — the extrudes, revolves, imports, **cuts**, **fillets**, **chamfers** and moves that build that solid, and the **sketches** they use — and asks you to confirm with **Delete** (Cancel or Esc keeps everything).
 
 - A fillet or chamfer that also rounds edges of other solids is kept; only this solid's edges are taken out of it.
 - A cut that also cuts other solids is kept.
 - If one extrude built this solid *and* another one (for example one sketch with two separate shapes), the window warns that the other solid will be deleted too.
 - A sketch is deleted only when nothing else uses it.
-- The other solids keep their numbers. Undo (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) brings everything back.
+- The other solids keep their numbers. Undo (Ctrl+Z) brings everything back.
 - **Solids from a Boolean:** deleting a kept original switches off its **Keep** option in that Boolean (the Boolean uses it up). Deleting a Boolean's result deletes the Boolean feature when both originals were kept; otherwise the Boolean is marked “result deleted” (its panel has **Bring back**). A solid made by a **New solid** extrude goes with that extrude and its sketch.
 
-> **Note:** Your work is also **autosaved in this browser** and restored when you reopen the page — but clearing browser data removes it. Use **Save** for real backups.
+> ⚠️ Your work is also **autosaved in this browser** and restored when you reopen the page — but clearing browser data removes it. Use **Save** for real backups.
+
+<a id="keys"></a>
 
 ## Keyboard shortcuts
 
-| Anywhere                                                                                                            |                                                                                                  |
-|---------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|
-| <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> | Undo / redo                                                                                      |
-| <kbd>Ctrl</kbd>+<kbd>S</kbd>                                                            | Save project                                                                                     |
-| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>                             | Save as / Export…                                                                                |
-| <kbd>F</kbd>                                                                                          | Fit view                                                                                         |
-| <kbd>F1</kbd>                                                                                         | This help                                                                                        |
-| <kbd>Esc</kbd>                                                                                        | Cancel / clear selection / close menu                                                            |
-| Middle mouse click                                                                                                  | Finish / Done of the current step (sketch, depth, move, edges, shell, plane, section, part move) |
-| <kbd>Enter</kbd>                                                                                      | Finish / Done of the current step                                                                |
+| Anywhere           |                                                                                                  |
+|--------------------|--------------------------------------------------------------------------------------------------|
+| Ctrl+Z / Ctrl+Y    | Undo / redo                                                                                      |
+| Ctrl+S             | Save project                                                                                     |
+| Ctrl+Shift+S       | Save as / Export…                                                                                |
+| F                  | Fit view                                                                                         |
+| F1                 | This help                                                                                        |
+| Esc                | Cancel / clear selection / close menu                                                            |
+| Middle mouse click | Finish / Done of the current step (sketch, depth, move, edges, shell, plane, section, part move) |
+| Enter              | Finish / Done of the current step                                                                |
 
-| Part mode                    |                                                 |
-|------------------------------|-------------------------------------------------|
-| <kbd>K</kbd>   | New sketch (on the selected face/plane, if any) |
-| <kbd>E</kbd>   | Extrude                                         |
-| <kbd>Del</kbd> | Delete the selected feature                     |
+| Part mode |                                                 |
+|-----------|-------------------------------------------------|
+| K         | New sketch (on the selected face/plane, if any) |
+| E         | Extrude                                         |
+| Del       | Delete the selected feature                     |
 
-| Drawing                      |                                                         |
-|------------------------------|---------------------------------------------------------|
-| <kbd>Del</kbd> | Delete the selected view, dimension, note or parts list |
-| <kbd>Esc</kbd> | End the current tool                                    |
-| Wheel · right / middle drag  | Zoom · pan the sheet                                    |
+| Drawing                     |                                                         |
+|-----------------------------|---------------------------------------------------------|
+| Del                         | Delete the selected view, dimension, note or parts list |
+| Esc                         | End the current tool                                    |
+| Wheel · right / middle drag | Zoom · pan the sheet                                    |
 
-| Assembly deck                                 |                                                    |
-|-----------------------------------------------|----------------------------------------------------|
-| <kbd>Del</kbd>                  | Remove the picked component from the deck          |
-| <kbd>Esc</kbd>                  | Deselect; cancel a joint or a move                 |
-| <kbd>Shift</kbd> while dragging | Turn instead of slide (cylindrical, planar joints) |
+| Assembly deck        |                                                    |
+|----------------------|----------------------------------------------------|
+| Del                  | Remove the picked component from the deck          |
+| Esc                  | Deselect; cancel a joint or a move                 |
+| Shift while dragging | Turn instead of slide (cylindrical, planar joints) |
 
-| Sketch mode                                                                                                                                                                                  |                                                       |
-|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|
-| <kbd>S</kbd> <kbd>L</kbd> <kbd>R</kbd> <kbd>C</kbd> <kbd>A</kbd> <kbd>B</kbd> <kbd>P</kbd> | Select, Line, Rectangle, Circle, Arc, B-spline, Point |
-| <kbd>X</kbd> <kbd>W</kbd> <kbd>J</kbd> <kbd>U</kbd>                                                                                  | Trim, Extend, Join corner, Project                    |
-| <kbd>D</kbd> <kbd>N</kbd> <kbd>Shift</kbd>+<kbd>H</kbd> <kbd>Shift</kbd>+<kbd>V</kbd>                    | Dimension, Angle, Horizontal / Vertical dimension     |
-| <kbd>H</kbd> <kbd>V</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>O</kbd>                                                       | Horizontal, Vertical, Equal, Tangent, On curve        |
-| <kbd>G</kbd>                                                                                                                                                                   | Construction on/off                                   |
-| <kbd>Del</kbd>                                                                                                                                                                 | Delete selection                                      |
-| <kbd>Enter</kbd>                                                                                                                                                               | Finish a B-spline                                     |
-| <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                                                                                                                 | Finish the sketch                                     |
+| Sketch mode         |                                                       |
+|---------------------|-------------------------------------------------------|
+| S L R C A B P       | Select, Line, Rectangle, Circle, Arc, B-spline, Point |
+| X W J U             | Trim, Extend, Join corner, Project                    |
+| D N Shift+H Shift+V | Dimension, Angle, Horizontal / Vertical dimension     |
+| H V E T O           | Horizontal, Vertical, Equal, Tangent, On curve        |
+| G                   | Construction on/off                                   |
+| Del                 | Delete selection                                      |
+| Enter               | Finish a B-spline                                     |
+| Ctrl+Enter          | Finish the sketch                                     |
+
+<a id="problems"></a>
 
 ## When something goes wrong
 
@@ -1352,7 +1373,9 @@ Click the **bin** button of a solid in the **Solids** list (or right-click it th
 | "pyLife does not import in …" (Fatigue)                                             | Run the two `pip install` commands the panel shows — for **that** Python, with `--no-deps` — then ⟳. Or set `"python"` in `bridge/config.json` to the Python that has pyLife and restart. |
 | "The solver bridge is not running"                                                  | Start KalpaXi with `KalpaXi.bat` / `kalpaxi.sh` (or `npm run solver`) and keep its window open.                                                                                           |
 | "Add a load first" / "Add a support first"                                          | A stress study needs at least one support (a face or a node group with a displacement) and one load (force, pressure, gravity, a node-group force, or a temperature).                     |
-| The model disappeared                                                               | Press <kbd>F</kbd> (Fit) or click **Iso**. In a deck, check the component isn't hidden.                                                                                     |
+| The model disappeared                                                               | Press F (Fit) or click **Iso**. In a deck, check the component isn't hidden.                                                                                                              |
+
+<a id="opensource"></a>
 
 ## Open-source acknowledgements
 
@@ -1360,36 +1383,35 @@ Click the **bin** button of a solid in the **Solids** list (or right-click it th
 
 ### Inside KalpaXi (shipped with the app)
 
-| Project                                                                                                                                                                                                                                                                        | What it does here                                                                          | Licence     | Licence text                                                                                                                                                      |
-|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| <a href="https://dev.opencascade.org" rel="noopener" target="_blank">Open CASCADE Technology</a> (as WebAssembly by <a href="https://github.com/sgenoud/replicad" rel="noopener" target="_blank">replicad-opencascadejs</a>) — © Open Cascade SAS and contributors             | The 3D geometry kernel: solids, Booleans, cuts, fillets, shells, STEP, drawing projections | LGPL-2.1    | <a href="licenses/OpenCascade-replicad-opencascadejs-LGPL-2.1.txt" target="_blank">LGPL-2.1</a>                                                                   |
-| <a href="https://replicad.xyz" rel="noopener" target="_blank">replicad</a> — © 2023 QuaroTech Sàrl (Steve Genoud)                                                                                                                                                              | The modelling library on top of OpenCascade                                                | MIT         | <a href="licenses/replicad-MIT.txt" target="_blank">MIT</a>                                                                                                       |
-| <a href="https://github.com/Salusoft89/planegcs" rel="noopener" target="_blank">PlaneGCS</a> — FreeCAD's 2D constraint solver, © the FreeCAD contributors, packaged by Salusoft89                                                                                              | Sketch constraints and dimensions                                                          | LGPL-2.0+   | <a href="licenses/PlaneGCS-LGPL-2.1.txt" target="_blank">LGPL-2.1</a>                                                                                             |
-| <a href="https://threejs.org" rel="noopener" target="_blank">three.js</a> — © 2010–2026 three.js authors                                                                                                                                                                       | The 3D view, picking and labels                                                            | MIT         | <a href="licenses/three.js-MIT.txt" target="_blank">MIT</a>                                                                                                       |
-| <a href="https://opentype.js.org" rel="noopener" target="_blank">opentype.js</a> — © 2020 Frederik De Bleser                                                                                                                                                                   | Reading fonts (used by replicad)                                                           | MIT         | <a href="licenses/opentype.js-MIT.txt" target="_blank">MIT</a>                                                                                                    |
-| <a href="https://github.com/mourner/flatbush" rel="noopener" target="_blank">flatbush</a> and <a href="https://github.com/mourner/flatqueue" rel="noopener" target="_blank">flatqueue</a> — © Vladimir Agafonkin                                                               | Fast spatial search (used by replicad)                                                     | ISC         | <a href="licenses/flatbush-ISC.txt" target="_blank">flatbush</a>, <a href="licenses/flatqueue-ISC.txt" target="_blank">flatqueue</a>                              |
-| <a href="https://github.com/foliojs/tiny-inflate" rel="noopener" target="_blank">tiny-inflate</a> — © Devon Govett; <a href="https://github.com/mathiasbynens/String.prototype.codePointAt" rel="noopener" target="_blank">String.prototype.codePointAt</a> — © Mathias Bynens | Helpers used by opentype.js                                                                | MIT         | <a href="licenses/tiny-inflate-MIT.txt" target="_blank">tiny-inflate</a>, <a href="licenses/string.prototype.codepointat-MIT.txt" target="_blank">codePointAt</a> |
-| <a href="https://github.com/JulietaUla/Montserrat" rel="noopener" target="_blank">Montserrat</a> font — © The Montserrat Project Authors                                                                                                                                       | Lettering of the logo tagline on the start-up picture                                      | SIL OFL 1.1 | <a href="licenses/Montserrat-OFL-1.1.txt" target="_blank">OFL-1.1</a>                                                                                             |
+| Project                                                                                                                                                                                    | What it does here                                                                          | Licence     | Licence text                                                                                                |
+|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|-------------|-------------------------------------------------------------------------------------------------------------|
+| [Open CASCADE Technology](https://dev.opencascade.org) (as WebAssembly by [replicad-opencascadejs](https://github.com/sgenoud/replicad)) — © Open Cascade SAS and contributors             | The 3D geometry kernel: solids, Booleans, cuts, fillets, shells, STEP, drawing projections | LGPL-2.1    | [LGPL-2.1](licenses/OpenCascade-replicad-opencascadejs-LGPL-2.1.txt)                                        |
+| [replicad](https://replicad.xyz) — © 2023 QuaroTech Sàrl (Steve Genoud)                                                                                                                    | The modelling library on top of OpenCascade                                                | MIT         | [MIT](licenses/replicad-MIT.txt)                                                                            |
+| [PlaneGCS](https://github.com/Salusoft89/planegcs) — FreeCAD's 2D constraint solver, © the FreeCAD contributors, packaged by Salusoft89                                                    | Sketch constraints and dimensions                                                          | LGPL-2.0+   | [LGPL-2.1](licenses/PlaneGCS-LGPL-2.1.txt)                                                                  |
+| [three.js](https://threejs.org) — © 2010–2026 three.js authors                                                                                                                             | The 3D view, picking and labels                                                            | MIT         | [MIT](licenses/three.js-MIT.txt)                                                                            |
+| [opentype.js](https://opentype.js.org) — © 2020 Frederik De Bleser                                                                                                                         | Reading fonts (used by replicad)                                                           | MIT         | [MIT](licenses/opentype.js-MIT.txt)                                                                         |
+| [flatbush](https://github.com/mourner/flatbush) and [flatqueue](https://github.com/mourner/flatqueue) — © Vladimir Agafonkin                                                               | Fast spatial search (used by replicad)                                                     | ISC         | [flatbush](licenses/flatbush-ISC.txt), [flatqueue](licenses/flatqueue-ISC.txt)                              |
+| [tiny-inflate](https://github.com/foliojs/tiny-inflate) — © Devon Govett; [String.prototype.codePointAt](https://github.com/mathiasbynens/String.prototype.codePointAt) — © Mathias Bynens | Helpers used by opentype.js                                                                | MIT         | [tiny-inflate](licenses/tiny-inflate-MIT.txt), [codePointAt](licenses/string.prototype.codepointat-MIT.txt) |
+| [Montserrat](https://github.com/JulietaUla/Montserrat) font — © The Montserrat Project Authors                                                                                             | Lettering of the logo tagline on the start-up picture                                      | SIL OFL 1.1 | [OFL-1.1](licenses/Montserrat-OFL-1.1.txt)                                                                  |
 
 OpenCascade and PlaneGCS are used **unmodified**, as separate WebAssembly files that can be replaced by another build of the same library; their source code is at the links above.
 
 ### Programs KalpaXi works with (you install them)
 
-| Program                                                                                                                                                                                                                   | What it does here                                   | Licence      | Licence text                                                                                                                             |
-|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------|--------------|------------------------------------------------------------------------------------------------------------------------------------------|
-| <a href="http://www.calculix.de" rel="noopener" target="_blank">CalculiX</a> (ccx) — © Guido Dhondt                                                                                                                       | The FEA solver: stress, thermal, coupled            | GPL-2.0      | <a href="licenses/GPL-2.0-Gmsh-CalculiX.txt" target="_blank">GPL-2.0</a>                                                                 |
-| <a href="https://gmsh.info" rel="noopener" target="_blank">Gmsh</a> — © Christophe Geuzaine and Jean-François Remacle                                                                                                     | The tetrahedral mesher (Mesh, Flow)                 | GPL-2.0+     | <a href="licenses/GPL-2.0-Gmsh-CalculiX.txt" target="_blank">GPL-2.0</a>                                                                 |
-| <a href="https://github.com/boschresearch/pylife" rel="noopener" target="_blank">pyLife</a> — © Robert Bosch GmbH and the pyLife authors                                                                                  | Fatigue: Wöhler curve, rainflow, mean stress, Miner | Apache-2.0   | <a href="licenses/pyLife-Apache-2.0.txt" target="_blank">Apache-2.0</a>, <a href="licenses/pyLife-NOTICE.txt" target="_blank">NOTICE</a> |
-| <a href="https://numpy.org" rel="noopener" target="_blank">NumPy</a>, <a href="https://scipy.org" rel="noopener" target="_blank">SciPy</a>, <a href="https://pandas.pydata.org" rel="noopener" target="_blank">pandas</a> | Numbers and tables for the fatigue script           | BSD-3-Clause | at each project                                                                                                                          |
-| <a href="https://www.python.org" rel="noopener" target="_blank">Python</a> · <a href="https://nodejs.org" rel="noopener" target="_blank">Node.js</a>                                                                      | Run the fatigue script · run the solver bridge      | PSF · MIT    | at each project                                                                                                                          |
-| <a href="https://www.freecad.org" rel="noopener" target="_blank">FreeCAD</a> (optional — brings CalculiX and Gmsh)                                                                                                        | —                                                   | LGPL-2.0+    | freecad.org                                                                                                                              |
-| <a href="https://su2code.github.io" rel="noopener" target="_blank">SU2</a> (Flow — frozen)                                                                                                                                | CFD solver for the written case files               | LGPL-2.1     | su2code.github.io                                                                                                                        |
+| Program                                                                                        | What it does here                                   | Licence      | Licence text                                                                       |
+|------------------------------------------------------------------------------------------------|-----------------------------------------------------|--------------|------------------------------------------------------------------------------------|
+| [CalculiX](http://www.calculix.de) (ccx) — © Guido Dhondt                                      | The FEA solver: stress, thermal, coupled            | GPL-2.0      | [GPL-2.0](licenses/GPL-2.0-Gmsh-CalculiX.txt)                                      |
+| [Gmsh](https://gmsh.info) — © Christophe Geuzaine and Jean-François Remacle                    | The tetrahedral mesher (Mesh, Flow)                 | GPL-2.0+     | [GPL-2.0](licenses/GPL-2.0-Gmsh-CalculiX.txt)                                      |
+| [pyLife](https://github.com/boschresearch/pylife) — © Robert Bosch GmbH and the pyLife authors | Fatigue: Wöhler curve, rainflow, mean stress, Miner | Apache-2.0   | [Apache-2.0](licenses/pyLife-Apache-2.0.txt), [NOTICE](licenses/pyLife-NOTICE.txt) |
+| [NumPy](https://numpy.org), [SciPy](https://scipy.org), [pandas](https://pandas.pydata.org)    | Numbers and tables for the fatigue script           | BSD-3-Clause | at each project                                                                    |
+| [Python](https://www.python.org) · [Node.js](https://nodejs.org)                               | Run the fatigue script · run the solver bridge      | PSF · MIT    | at each project                                                                    |
+| [FreeCAD](https://www.freecad.org) (optional — brings CalculiX and Gmsh)                       | —                                                   | LGPL-2.0+    | freecad.org                                                                        |
+| [SU2](https://su2code.github.io) (Flow — frozen)                                               | CFD solver for the written case files               | LGPL-2.1     | su2code.github.io                                                                  |
 
-Built with <a href="https://vite.dev" rel="noopener" target="_blank">Vite</a> (MIT) and <a href="https://www.typescriptlang.org" rel="noopener" target="_blank">TypeScript</a> (Apache-2.0); tested with <a href="https://playwright.dev" rel="noopener" target="_blank">Playwright</a> (Apache-2.0). The full list with versions is in `THIRD-PARTY-NOTICES.md` in the KalpaXi folder.
+Built with [Vite](https://vite.dev) (MIT) and [TypeScript](https://www.typescriptlang.org) (Apache-2.0); tested with [Playwright](https://playwright.dev) (Apache-2.0). The full list with versions is in `THIRD-PARTY-NOTICES.md` in the KalpaXi folder.
 
 ### Why this matters — and what you can do
 
 - **Free to use, study, change and share.** These licences let anyone — students, small workshops, big companies — use world-class engineering software without licence fees.
 - **Keep the notices.** If you pass KalpaXi on, keep the `licenses` folder and `THIRD-PARTY-NOTICES.md` with it. If you change OpenCascade or PlaneGCS, share your changes under the LGPL; if you bundle CalculiX or Gmsh, include their GPL text and source link.
 - **Give back.** Star, cite, report a bug, write documentation, answer a question in a forum, or sponsor a project you rely on.
-
